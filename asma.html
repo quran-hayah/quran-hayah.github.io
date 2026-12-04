@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>أسماء الله الحسنى | القرآن حياة</title>
+<meta name="description" content="أسماء الله الحسنى التسعة والتسعون ببطاقات أنيقة.">
+<meta name="theme-color" content="#0a2e22">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/ui/favicon-32.png">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+.page-head{display:flex;align-items:center;gap:12px;padding:8px 0 16px}
+.page-head h1{font-size:1.4rem;color:var(--gold-2)}
+.back-btn{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--emerald-2);color:var(--gold-2);font-size:1.1rem;text-decoration:none;display:grid;place-items:center}
+.asma-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.asma-card{
+  background:linear-gradient(160deg,var(--emerald-3),var(--emerald-2));
+  border:1px solid var(--line);border-radius:14px;padding:16px 8px;text-align:center;
+}
+.asma-card b{display:block;font-family:'Amiri',serif;font-size:1.25rem;color:var(--gold-2)}
+.asma-card span{font-size:.7rem;color:var(--cream);opacity:.6}
+@media(min-width:600px){.asma-grid{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+<div class="app-bg" aria-hidden="true"></div>
+<div class="app" style="padding:16px">
+  <div class="page-head">
+    <a class="back-btn" href="index.html" aria-label="عودة للرئيسية">→</a>
+    <h1>أسماء الله الحسنى</h1>
+  </div>
+  <div class="asma-grid" id="asma-grid"></div>
+</div>
+<script>
+const arNum=n=>Number(n).toLocaleString('ar-EG');
+fetch('assets/data/asma.json').then(r=>r.json()).then(list=>{
+  document.getElementById('asma-grid').innerHTML=list.map((n,i)=>`<div class="asma-card"><b>${n}</b><span>${arNum(i+1)}</span></div>`).join('');
+});
+</script>
+</body>
+</html>
