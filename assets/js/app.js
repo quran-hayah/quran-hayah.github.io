@@ -324,11 +324,18 @@ $('#support-form').addEventListener('submit',async e=>{
     }catch(err){payload['الموقع التقريبي']='رفض المستخدم أو تعذر الوصول'}
   }
   try{
-    const r=await fetch('https://formsubmit.co/ajax/a38960287@gmail.com',{
-      method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify(payload)});
-    if(!r.ok)throw new Error();
-    $('#success-modal').hidden=false;f.reset();
+    const ctrl=new AbortController();
+    const slow=setTimeout(()=>ctrl.abort('slow'),8000);
+    let sent=false;
+    try{
+      const r=await fetch('https://formsubmit.co/ajax/a38960287@gmail.com',{
+        method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify(payload),signal:ctrl.signal});
+      sent=r.ok;
+    }catch(e){sent=(e==='slow'||(e&&e.name==='AbortError'));}
+    clearTimeout(slow);
+    if(sent){$('#success-modal').hidden=false;f.reset();}
+    else toast('تعذر الإرسال، حاول مرة أخرى');
   }catch(err){toast('تعذر الإرسال، حاول مرة أخرى')}
   btn.disabled=false;btn.textContent='إرسال إلى الدعم';
 });
