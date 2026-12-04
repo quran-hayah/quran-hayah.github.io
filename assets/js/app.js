@@ -323,20 +323,21 @@ $('#support-form').addEventListener('submit',async e=>{
       payload['الموقع التقريبي']=`${p.coords.latitude}, ${p.coords.longitude}`;
     }catch(err){payload['الموقع التقريبي']='رفض المستخدم أو تعذر الوصول'}
   }
+  const UNCONFIRMED='لم يتم تأكيد التسليم — رسالتك كما هي، حاول الإرسال مرة أخرى';
   try{
     const ctrl=new AbortController();
-    const slow=setTimeout(()=>ctrl.abort('slow'),8000);
-    let sent=false;
+    const slow=setTimeout(()=>ctrl.abort(),8000);
+    let confirmed=false;
     try{
       const r=await fetch('https://formsubmit.co/ajax/a38960287@gmail.com',{
         method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
         body:JSON.stringify(payload),signal:ctrl.signal});
-      sent=r.ok;
-    }catch(e){sent=(e==='slow'||(e&&e.name==='AbortError'));}
+      confirmed=!!(r&&r.ok);
+    }catch(e){confirmed=false;}
     clearTimeout(slow);
-    if(sent){$('#success-modal').hidden=false;f.reset();}
-    else toast('تعذر الإرسال، حاول مرة أخرى');
-  }catch(err){toast('تعذر الإرسال، حاول مرة أخرى')}
+    if(confirmed){$('#success-modal').hidden=false;f.reset();}
+    else toast(UNCONFIRMED);
+  }catch(err){toast(UNCONFIRMED)}
   btn.disabled=false;btn.textContent='إرسال إلى الدعم';
 });
 
