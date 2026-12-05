@@ -28,7 +28,7 @@
 .pp-next .tx{text-align:center;flex:1}
 .pp-next .nm{color:#fff;font-size:1.05rem;font-weight:700;margin-bottom:6px}
 .pp-next .tm{color:var(--gold-2);font-size:2.3rem;font-weight:800;letter-spacing:1px;direction:ltr;display:block}
-.pp-next .cd{color:#cfe3d9;font-size:.85rem;margin-top:4px;direction:ltr}
+.pp-next .cd{color:#cfe3d9;font-size:.85rem;margin-top:4px;direction:rtl}
 .pp-next img{width:92px;height:92px;object-fit:contain;border-right:1px solid var(--line);padding-right:18px;margin-right:8px;flex:none}
 .pp-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
 .pp-tile{border:1px solid var(--line);border-radius:14px;padding:12px 4px;text-align:center;background:linear-gradient(180deg,#0d3528,#0a2e22)}
@@ -99,7 +99,7 @@ function tick(){
   const n=nextInfo(),d=n.time-new Date();
   if(d<0){render();return}
   const h=Math.floor(d/36e5),m=Math.floor(d%36e5/6e4),s=Math.floor(d%6e4/1e3);
-  $('#nx-cd').textContent='-'+[h,m,s].map(x=>String(x).padStart(2,'0')).join(':');
+  $('#nx-cd').textContent='متبقي '+[h,m,s].map(x=>String(x).padStart(2,'0')).join(':');
 }
 function renderAll(){
   const days=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
