@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>مواقيت الصلاة | القرآن حياة</title>
+<meta name="description" content="مواقيت الصلاة حسب مدينتك محسوبة على جهازك.">
+<meta name="theme-color" content="#0a2e22">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/ui/favicon-32.png">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+.pp{max-width:560px;margin:0 auto;padding:12px 14px 30px}
+.pp-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.pp-back{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--emerald-2);color:var(--gold-2);text-decoration:none;display:grid;place-items:center;font-size:1.1rem}
+.pp-brand{display:flex;align-items:center;gap:8px;color:var(--gold-2);font-weight:800;font-size:1.05rem}
+.pp-brand img{width:40px;height:40px;border-radius:10px;object-fit:cover}
+.pp-title{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--gold-2);font-size:1.6rem;font-weight:800;margin:6px 0 12px}
+.pp-title::before,.pp-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.pp-title::after{transform:scaleX(-1)}
+.pp-hero{border-radius:16px;overflow:hidden;border:1px solid var(--line);position:relative}
+.pp-hero img{width:100%;height:230px;object-fit:cover;display:block}
+.pp-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#06130e 0%,transparent 40%)}
+.pp-city{position:relative;text-align:center;margin:14px 0}
+.pp-city label{display:inline-flex;align-items:center;gap:6px;color:#fff;font-weight:700;font-size:1.05rem;cursor:pointer;position:relative}
+.pp-city select{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:16px}
+.pp-next{display:flex;align-items:center;justify-content:space-between;border:1.5px solid var(--gold);border-radius:18px;padding:18px 26px;background:linear-gradient(180deg,#0f3d2d,#0a2e22);margin-bottom:14px}
+.pp-next .tx{text-align:center;flex:1}
+.pp-next .nm{color:#fff;font-size:1.05rem;font-weight:700;margin-bottom:6px}
+.pp-next .tm{color:var(--gold-2);font-size:2.3rem;font-weight:800;letter-spacing:1px;direction:ltr;display:block}
+.pp-next .cd{color:#cfe3d9;font-size:.85rem;margin-top:4px;direction:ltr}
+.pp-next img{width:92px;height:92px;object-fit:contain;border-right:1px solid var(--line);padding-right:18px;margin-right:8px;flex:none}
+.pp-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.pp-tile{border:1px solid var(--line);border-radius:14px;padding:12px 4px;text-align:center;background:linear-gradient(180deg,#0d3528,#0a2e22)}
+.pp-tile .nm{color:#fff;font-size:.95rem;margin-bottom:6px}
+.pp-tile .tm{color:#fff;font-weight:800;font-size:1.15rem;direction:ltr}
+.pp-all{display:block;margin:0 auto;border:1.5px solid var(--gold);border-radius:999px;background:transparent;color:#fff;font-family:inherit;font-weight:700;font-size:1rem;padding:12px 34px;cursor:pointer}
+.pp-list{margin-top:18px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#07261c}
+.pp-list[hidden]{display:none}
+.pp-list table{width:100%;border-collapse:collapse;font-size:.95rem}
+.pp-list th,.pp-list td{padding:10px 6px;text-align:center;border-bottom:1px solid rgba(212,175,55,.15)}
+.pp-list th{color:var(--gold-2);font-weight:700;background:#0d3528}
+.pp-list td{direction:ltr;color:#fff}
+.pp-list td.d{direction:rtl;color:var(--gold-2);font-weight:700}
+.pp-list tr.today td{background:rgba(212,175,55,.12)}
+.pp-note{color:#a9c4b8;font-size:.78rem;text-align:center;margin-top:10px}
+@media(max-width:400px){.pp-next .tm{font-size:1.9rem}.pp-next img{width:72px;height:72px}.pp-tile .tm{font-size:1rem}}
+</style>
+</head>
+<body>
+<div class="app-bg" aria-hidden="true"></div>
+<main class="pp">
+  <div class="pp-top">
+    <a class="pp-back" href="index.html" aria-label="عودة للرئيسية">←</a>
+    <div class="pp-brand">القرآن حياة <img src="assets/img/ui/logo-emblem.webp" alt="شعار القرآن حياة"></div>
+  </div>
+  <h1 class="pp-title">مواقيت الصلاة</h1>
+  <div class="pp-hero"><img src="assets/img/ui/prayer-hero.webp" alt="مسجد عند الغروب" width="1200" height="675"></div>
+  <div class="pp-city"><label>📍 <span id="city-name">القاهرة، مصر</span><select id="city-pick" aria-label="اختيار المدينة"></select></label></div>
+  <section class="pp-next" aria-live="polite">
+    <div class="tx"><div class="nm" id="nx-name">—</div><span class="tm" id="nx-time">--:--</span><div class="cd" id="nx-cd"></div></div>
+    <img src="assets/img/ui/mosque-gold.webp" alt="مسجد" width="92" height="92">
+  </section>
+  <div class="pp-tiles" id="tiles"></div>
+  <button class="pp-all" id="all-btn" type="button">عرض جميع المواعيد</button>
+  <div class="pp-list" id="all-list" hidden></div>
+  <p class="pp-note" id="pp-note"></p>
+</main>
+<script src="assets/js/adhan.umd.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const NAMES={fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
+const FIVE=['fajr','dhuhr','asr','maghrib','isha'];
+const fmt=d=>d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const DEF={la:30.0444,lo:31.2357,name:'القاهرة، مصر'};
+function getLoc(){try{const v=JSON.parse(localStorage.getItem('qh:loc')||localStorage.getItem('loc')||'null');if(v&&v.la){return {la:v.la,lo:v.lo,name:v.name||v.n||DEF.name}}}catch(e){}return DEF}
+function getMethod(){try{return JSON.parse(localStorage.getItem('qh:method')||'null')||'Egyptian'}catch(e){return localStorage.getItem('qh:method')||'Egyptian'}}
+function calc(date,loc){
+  const p=adhan.CalculationMethod[adhan.CalculationMethod[getMethod()]?getMethod():'Egyptian']();
+  p.madhab=adhan.Madhab.Shafi;
+  return new adhan.PrayerTimes(new adhan.Coordinates(loc.la,loc.lo),date,p);
+}
+let loc=getLoc(),CITIES=[];
+function nextInfo(){
+  const now=new Date(),t=calc(now,loc);
+  for(const k of FIVE){if(t[k]>now)return {k,time:t[k],today:t}}
+  const tm=new Date(now);tm.setDate(tm.getDate()+1);
+  return {k:'fajr',time:calc(tm,loc).fajr,today:t};
+}
+function render(){
+  $('#city-name').textContent=loc.name;
+  const n=nextInfo();
+  $('#nx-name').textContent=NAMES[n.k];
+  $('#nx-time').textContent=fmt(n.time);
+  $('#tiles').innerHTML=FIVE.filter(k=>k!==n.k).map(k=>`<div class="pp-tile"><div class="nm">${NAMES[k]}</div><div class="tm">${fmt(n.today[k])}</div></div>`).join('');
+  tick();
+}
+function tick(){
+  const n=nextInfo(),d=n.time-new Date();
+  if(d<0){render();return}
+  const h=Math.floor(d/36e5),m=Math.floor(d%36e5/6e4),s=Math.floor(d%6e4/1e3);
+  $('#nx-cd').textContent='-'+[h,m,s].map(x=>String(x).padStart(2,'0')).join(':');
+}
+function renderAll(){
+  const days=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  let rows='';
+  for(let i=0;i<7;i++){
+    const d=new Date();d.setDate(d.getDate()+i);
+    const t=calc(d,loc);
+    rows+=`<tr class="${i===0?'today':''}"><td class="d">${i===0?'اليوم':days[d.getDay()]}<br><small>${d.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit'})}</small></td>${['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(k=>`<td>${fmt(t[k])}</td>`).join('')}</tr>`;
+  }
+  $('#all-list').innerHTML=`<table><thead><tr><th>اليوم</th>${['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(k=>`<th>${NAMES[k]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+$('#all-btn').onclick=()=>{const l=$('#all-list');if(l.hidden){renderAll();l.hidden=false;$('#all-btn').textContent='إخفاء المواعيد';l.scrollIntoView({behavior:'smooth',block:'nearest'})}else{l.hidden=true;$('#all-btn').textContent='عرض جميع المواعيد'}};
+async function init(){
+  try{CITIES=await (await fetch('assets/data/cities.json')).json()}catch(e){}
+  const sel=$('#city-pick');
+  sel.innerHTML=CITIES.map((c,i)=>`<option value="${i}">${c.n}</option>`).join('');
+  const cur=CITIES.findIndex(c=>c.n===loc.name);if(cur>=0)sel.value=cur;
+  sel.onchange=()=>{const c=CITIES[sel.value];loc={la:c.la,lo:c.lo,name:c.n};localStorage.setItem('qh:loc',JSON.stringify(loc));render();if(!$('#all-list').hidden)renderAll()};
+  $('#pp-note').textContent='المواقيت محسوبة على جهازك حسب المدينة المختارة. اضغط على اسم المدينة لتغييرها.';
+  render();setInterval(tick,1000);
+}
+init();
+</script>
+</body>
+</html>

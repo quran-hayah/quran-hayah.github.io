@@ -64,7 +64,7 @@
 
     <section aria-label="مواقيت الصلاة">
       <div class="ribbon"><span class="ribbon-icon" aria-hidden="true">🕌</span> مواقيت الصلاة</div>
-      <div class="prayer-panel">
+      <div class="prayer-panel" role="link" tabindex="0" style="cursor:pointer" onclick="location.href='prayer.html'" onkeydown="if(event.key==='Enter')location.href='prayer.html'">
         <p class="prayer-city">📍 <span id="prayer-loc">القاهرة، مصر</span></p>
         <div class="prayer-row" id="prayer-row"></div>
       </div>
