@@ -10,6 +10,14 @@ body{
   font-family:'Cairo',system-ui,sans-serif;color:var(--cream);
   background:#06130e;min-height:100dvh;
 }
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;
+  background:url('../img/ui/bg.jpg') center/cover no-repeat;
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(6,19,14,.55),rgba(6,19,14,.78));
+}
 .app-bg{
   position:fixed;inset:0;z-index:-1;
   background:url('../img/ui/kaaba.jpg') center/cover no-repeat;
@@ -18,7 +26,7 @@ body{
 }
 .app{
   max-width:760px;margin:0 auto;min-height:100dvh;
-  background:linear-gradient(180deg,rgba(10,46,34,.92),rgba(8,36,27,.97));
+  background:linear-gradient(180deg,rgba(10,46,34,.78),rgba(8,36,27,.90));
   box-shadow:0 0 60px rgba(0,0,0,.5);
   padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 16px);
   display:flex;flex-direction:column;
@@ -254,17 +262,14 @@ body{
 .reciter-card span{font-weight:700;font-size:.88rem;line-height:1.5}
 
 /* ---------- player ---------- */
-.player-bar{
-  position:fixed;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 8px);
-  left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:736px;
-  background:var(--emerald-3);border:1px solid var(--gold);border-radius:16px;
-  display:flex;align-items:center;gap:10px;padding:8px 12px;z-index:60;
-  box-shadow:0 8px 24px rgba(0,0,0,.5);
+.sheet-player{
+  display:flex;align-items:center;gap:10px;margin-top:12px;
+  background:var(--emerald-3);border:1px solid var(--gold);border-radius:14px;padding:8px 12px;
 }
-.player-bar img{border-radius:50%;object-fit:cover;object-position:top}
-.player-info{flex:1;min-width:0}
-.player-info strong{display:block;font-size:.9rem}
-.player-info span{font-size:.75rem;color:var(--gold-2)}
+.sheet-player img{border-radius:50%;object-fit:cover;object-position:top}
+.sp-info{flex:1;min-width:0}
+.sp-info strong{display:block;font-size:.9rem}
+.sp-info span{font-size:.75rem;color:var(--gold-2)}
 
 /* ---------- misc ---------- */
 .success-box{text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}

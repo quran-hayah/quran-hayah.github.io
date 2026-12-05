@@ -100,7 +100,7 @@ initVideos();
 /* ---------- modals close ---------- */
 $$('[data-close]').forEach(el=>el.addEventListener('click',()=>{
   const m=el.closest('.modal,.sheet');
-  if(m){m.hidden=true;if(m.id==='video-modal')$('#video-frame').innerHTML=''}
+  if(m){m.hidden=true;if(m.id==='video-modal')$('#video-frame').innerHTML='';if(m.id==='ayah-sheet')stopPlayer()}
 }));
 
 /* ================= prayer times ================= */
@@ -215,6 +215,7 @@ $('#mushaf-body').addEventListener('click',e=>{
 async function openAyahSheet(sn,an){
   const s=Q[sn-1];
   $('#sheet-ayah').textContent='﴿ '+s.a[an-1]+' ﴾';
+  stopPlayer();
   $('#sheet-ref').textContent=`سورة ${s.name} · الآية ${arNum(an)}`;
   $('#sheet-tafsir').textContent='جار التحميل…';
   $('#ayah-sheet').hidden=false;
@@ -225,7 +226,7 @@ async function openAyahSheet(sn,an){
   $('#sheet-copy').onclick=async()=>{try{await navigator.clipboard.writeText(`﴿ ${s.a[an-1]} ﴾ — سورة ${s.name}، الآية ${an}`);toast('تم نسخ الآية')}catch(e){}};
   $('#sheet-share').onclick=()=>shareText(`﴿ ${s.a[an-1]} ﴾ — سورة ${s.name}، الآية ${an} | عبر تطبيق القرآن حياة`);
   $('#sheet-bookmark').onclick=()=>{store.set('bookmark',{s:sn,a:an});toast('تم حفظ العلامة عند هذه الآية')};
-  $('#sheet-play').onclick=()=>{ $('#ayah-sheet').hidden=true; openReciterModal(sn,an); };
+  $('#sheet-play').onclick=()=>{openReciterModal(sn,an)};
 }
 
 /* ================= audio player ================= */
@@ -247,30 +248,24 @@ function playAyah(){
   const r=RECITERS.find(x=>x.id===player.reciter)||RECITERS[0];
   const g=surahOffset(player.sn)+player.a;
   const url=`https://cdn.islamic.network/quran/audio/${r.br}/ar.${r.id}/${g}.mp3`;
-  if(!player.audio){player.audio=new Audio();player.audio.addEventListener('ended',nextAyah);player.audio.addEventListener('error',()=>toast('تعذر تشغيل الصوت'))}
+  if(!player.audio){player.audio=new Audio();player.audio.addEventListener('ended',()=>{player.playing=false;$('#sp-toggle').textContent='▶'});player.audio.addEventListener('error',()=>toast('تعذر تشغيل الصوت'))}
   player.audio.src=url;player.audio.play().catch(()=>toast('اضغط تشغيل مرة أخرى'));
   player.playing=true;
-  $('#player-bar').hidden=false;
-  $('#player-photo').src=r.img;
-  $('#player-title').textContent=r.name;
-  $('#player-sub').textContent=`سورة ${Q[player.sn-1].name} · الآية ${arNum(player.a)}`;
-  $('#player-toggle').textContent='⏸';
+  $('#sheet-player').hidden=false;
+  $('#sp-photo').src=r.img;
+  $('#sp-title').textContent=r.name;
+  $('#sp-sub').textContent=`سورة ${Q[player.sn-1].name} · الآية ${arNum(player.a)}`;
+  $('#sp-toggle').textContent='⏸';
   const el=$('#mushaf-body').querySelector(`[data-ayah="${player.a}"]`);
-  if(el){$$('#mushaf-body .ayah').forEach(x=>x.style.background='');el.style.background='rgba(212,175,55,.3)';el.scrollIntoView({block:'center'})}
+  if(el){$$('#mushaf-body .ayah').forEach(x=>x.style.background='');el.style.background='rgba(212,175,55,.3)'}
 }
-function nextAyah(){
-  const s=Q[player.sn-1];
-  if(player.a<s.a.length){player.a++;playAyah()}
-  else if(player.sn<114){player.sn++;player.a=1;openSurah(player.sn);playAyah()}
-  else stopPlayer();
-}
-$('#player-toggle').onclick=()=>{
+$('#sp-toggle').onclick=()=>{
   if(!player.audio)return;
-  if(player.audio.paused){player.audio.play();$('#player-toggle').textContent='⏸'}
-  else{player.audio.pause();$('#player-toggle').textContent='▶'}
+  if(player.audio.paused){player.audio.play();player.playing=true;$('#sp-toggle').textContent='⏸'}
+  else{player.audio.pause();player.playing=false;$('#sp-toggle').textContent='▶'}
 };
-function stopPlayer(){if(player.audio)player.audio.pause();$('#player-bar').hidden=true;$$('#mushaf-body .ayah').forEach(x=>x.style.background='')}
-$('#player-stop').onclick=stopPlayer;
+function stopPlayer(){if(player.audio)player.audio.pause();player.playing=false;const sp=$('#sheet-player');if(sp)sp.hidden=true;$$('#mushaf-body .ayah').forEach(x=>x.style.background='')}
+$('#sp-stop').onclick=stopPlayer;
 
 /* ================= settings ================= */
 function initSettings(){
