@@ -210,12 +210,12 @@ $('#settings-panel').addEventListener('change',armAutoHide);
 function applyPrefs(){
   $('#page').className='page theme-'+store.get('theme','sepia');
   const mob=window.matchMedia('(max-width:420px)').matches;
-  $('#page').style.setProperty('--fs',(store.get('readFont',2.4)*(mob?0.75:1))+'rem');
+  $('#page').style.setProperty('--fs',(store.get('readFont',2)*(mob?0.95:1))+'rem');
 }
 $('#theme-sel').value=store.get('theme','sepia');
 $('#theme-sel').onchange=e=>{store.set('theme',e.target.value);applyPrefs()};
-$('#font-inc').onclick=()=>{let s=Math.min(3.6,+store.get('readFont',2.4)+.2);store.set('readFont',Math.round(s*100)/100);applyPrefs()};
-$('#font-dec').onclick=()=>{let s=Math.max(1.2,+store.get('readFont',2.4)-.2);store.set('readFont',Math.round(s*100)/100);applyPrefs()};
+$('#font-inc').onclick=()=>{let s=Math.min(3.4,+store.get('readFont',2)+.2);store.set('readFont',Math.round(s*100)/100);applyPrefs()};
+$('#font-dec').onclick=()=>{let s=Math.max(1.2,+store.get('readFont',2)-.2);store.set('readFont',Math.round(s*100)/100);applyPrefs()};
 applyPrefs();
 window.addEventListener('resize',applyPrefs);
 initChapters();
