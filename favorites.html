@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>المفضلة | القرآن حياة</title>
+<meta name="description" content="آياتك المحفوظة في المفضلة.">
+<meta name="theme-color" content="#0a2e22">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/ui/favicon-32.png">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+.page-head{display:flex;align-items:center;gap:12px;padding:8px 0 16px}
+.page-head h1{font-size:1.4rem;color:var(--gold-2)}
+.back-btn{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--emerald-2);color:var(--gold-2);font-size:1.1rem;text-decoration:none;display:grid;place-items:center}
+.fav-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.fav-text{font-family:'Amiri',serif;font-size:1.25rem;line-height:2.1;color:#fff}
+.fav-ref{color:var(--gold-2);font-size:.82rem;margin-top:6px}
+.fav-actions{display:flex;gap:8px;margin-top:12px}
+.empty{color:var(--cream);text-align:center;padding:40px 16px;line-height:2}
+</style>
+</head>
+<body>
+<div class="app" style="padding:16px">
+  <div class="page-head">
+    <a class="back-btn" href="index.html" aria-label="عودة للرئيسية">→</a>
+    <h1>المفضلة</h1>
+  </div>
+  <div id="fav-list"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const arNum=n=>Number(n).toLocaleString('ar-EG');
+function get(k,d){try{const v=localStorage.getItem('qh:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}}
+function set(k,v){localStorage.setItem('qh:'+k,JSON.stringify(v))}
+function render(){
+  const list=get('favorites',[]);
+  if(!list.length){
+    $('#fav-list').innerHTML='<p class="empty">لا توجد آيات محفوظة بعد.<br>افتح أي آية من المصحف واضغط «حفظ علامة» لتظهر هنا.</p>';
+    return;
+  }
+  $('#fav-list').innerHTML=list.map((f,i)=>`
+    <div class="fav-card">
+      <p class="fav-text">﴿ ${f.x} ﴾</p>
+      <p class="fav-ref">سورة ${f.n} · الآية ${arNum(f.a)}</p>
+      <div class="fav-actions">
+        <button class="btn btn-gold btn-sm" data-go="${i}" type="button">اقرأ في المصحف</button>
+        <button class="btn btn-ghost btn-sm" data-del="${i}" type="button">إزالة</button>
+      </div>
+    </div>`).join('');
+  $('#fav-list').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+    const f=get('favorites',[])[+b.dataset.go];
+    set('pending-goto',{s:f.s,a:f.a});
+    location.href='index.html';
+  });
+  $('#fav-list').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    const list=get('favorites',[]);
+    list.splice(+b.dataset.del,1);
+    set('favorites',list);
+    render();
+  });
+}
+render();
+</script>
+</body>
+</html>

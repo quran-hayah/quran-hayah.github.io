@@ -23,83 +23,79 @@
 
   <!-- ============ HOME ============ -->
   <main id="view-home" class="view active" aria-label="الرئيسية">
-    <header class="home-header">
-      <div class="home-header-top">
-        <img src="assets/img/ui/logo-192.png" alt="شعار القرآن حياة" class="home-logo" width="52" height="52">
-        <div>
-          <p id="greeting" class="greeting">مساء الخير</p>
-          <h1 class="app-title">القرآن حياة</h1>
+    <header class="home-hero">
+      <div class="hh-top">
+        <button id="menu-btn" class="menu-btn" type="button" aria-label="فتح القائمة"><span></span><span></span><span></span></button>
+        <div class="hh-brand">
+          <img src="assets/img/ui/logo-emblem.png" alt="شعار القرآن حياة" class="hh-logo" width="46" height="46">
+          <h1 class="hh-title">القرآن حياة</h1>
         </div>
       </div>
+      <p class="hh-greeting"><i></i><span id="greeting">صباح الخير</span><i></i></p>
     </header>
 
-    <section class="verse-card" aria-label="آية اليوم">
-      <div class="verse-card-badge">آية اليوم</div>
-      <p id="verse-text" class="verse-text"></p>
-      <p id="verse-ref" class="verse-ref"></p>
-      <div class="verse-actions">
-        <button id="verse-share" class="btn btn-gold" type="button">مشاركة الآية</button>
-        <button id="verse-goto" class="btn btn-ghost" type="button">اقرأها في المصحف</button>
+    <section class="hero-card" aria-label="ترحيب">
+      <img src="assets/img/ui/hero-mosque.jpg" alt="مسجد أبيض عند الغروب" class="hero-img" width="1600" height="900">
+      <div class="hero-text">
+        <p>نورٌ في قلبك..<br>وهدى في حياتك</p>
+        <span class="hero-orn" aria-hidden="true"></span>
       </div>
     </section>
 
-    <section class="section" aria-label="الفيديوهات">
-      <div class="section-head">
-        <h2 class="section-title">فيديوهات مختارة</h2>
-        <div class="section-tools">
-          <div id="video-filters" class="chips" role="tablist"></div>
-          <button id="video-layout" class="btn btn-ghost btn-sm" type="button" aria-label="تبديل العرض">عرض مربعات</button>
-        </div>
-      </div>
-      <div id="video-strip" class="video-strip"></div>
-    </section>
-
-    <section class="section" aria-label="مواقيت الصلاة">
-      <div class="prayer-verse">
-        <p>﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا ﴾</p>
-        <span>سورة النساء · ١٠٣</span>
-      </div>
-      <div class="prayer-card">
-        <div class="prayer-head">
-          <div>
-            <h2 class="section-title">مواقيت الصلاة</h2>
-            <p id="prayer-loc" class="prayer-loc">القاهرة، مصر</p>
-          </div>
-          <div class="prayer-next">
-            <span id="prayer-next-name">—</span>
-            <strong id="prayer-countdown">--:--:--</strong>
-          </div>
-        </div>
-        <table class="prayer-table" id="prayer-table" aria-label="جدول مواقيت الصلاة"></table>
-        <div class="prayer-actions">
-          <button id="locate-auto" class="btn btn-gold btn-sm" type="button">تحديد موقعي تلقائيا</button>
-          <select id="city-select" class="select" aria-label="اختر المدينة يدويا"></select>
+    <section aria-label="آية اليوم">
+      <div class="ribbon"><span class="ribbon-icon" aria-hidden="true">📖</span> آية اليوم</div>
+      <div class="verse-card2">
+        <img class="verse-orn orn-r" src="assets/img/ui/ornament-gold.png" alt="" aria-hidden="true">
+        <img class="verse-orn orn-l" src="assets/img/ui/ornament-gold.png" alt="" aria-hidden="true">
+        <p id="verse-text" class="verse-text2"></p>
+        <p id="verse-ref" class="verse-ref2"></p>
+        <div class="verse-actions">
+          <button id="verse-share" class="btn2 btn2-green" type="button">مشاركة الآية 📤</button>
+          <button id="verse-goto" class="btn2 btn2-gold" type="button">اقرأ في المصحف 📖</button>
         </div>
       </div>
     </section>
 
-    <section class="section" aria-label="المزيد">
-      <h2 class="section-title">المزيد</h2>
-      <div class="extras-grid">
-        <a class="extra-card" href="adhkar.html">
+    <nav class="quick-tiles" aria-label="روابط سريعة">
+      <a class="qtile" href="favorites.html"><span class="qtile-icon" aria-hidden="true">⭐</span><span class="qtile-label">المفضلة</span><span class="qtile-chev" aria-hidden="true">‹</span></a>
+      <a class="qtile" href="record.html"><span class="qtile-icon" aria-hidden="true">📊</span><span class="qtile-label">سجلك اليومي</span><span class="qtile-chev" aria-hidden="true">‹</span></a>
+      <a class="qtile" href="recent.html"><span class="qtile-icon" aria-hidden="true">🕒</span><span class="qtile-label">استمعت مؤخراً</span><span class="qtile-chev" aria-hidden="true">‹</span></a>
+    </nav>
+
+    <section aria-label="مواقيت الصلاة">
+      <div class="ribbon"><span class="ribbon-icon" aria-hidden="true">🕌</span> مواقيت الصلاة</div>
+      <div class="prayer-panel">
+        <p class="prayer-city">📍 <span id="prayer-loc">القاهرة، مصر</span></p>
+        <div class="prayer-row" id="prayer-row"></div>
+      </div>
+    </section>
+
+    <section aria-label="محتويات الموقع">
+      <div class="ribbon"><span class="ribbon-icon" aria-hidden="true">✨</span> محتويات الموقع</div>
+      <div class="contents-grid">
+        <button class="ctile" data-goto-tab="quran" type="button">
           <img src="assets/img/ui/quran-rehal.jpg" alt="مصحف مفتوح على كرسي القراءة" loading="lazy">
-          <span class="extra-label">الأذكار</span>
-          <span class="extra-sub">أذكار الصباح والمساء</span>
+          <span class="ctile-label">المصحف الشريف</span>
+        </button>
+        <a class="ctile" href="tasbih.html">
+          <img src="assets/img/ui/tile-tasbih.jpg" alt="سبحة ومصحف" loading="lazy">
+          <span class="ctile-label">السبحة الإلكترونية ‹</span>
         </a>
-        <a class="extra-card" href="tasbih.html">
-          <img src="assets/img/ui/kaaba.jpg" alt="الكعبة المشرفة ليلا" loading="lazy">
-          <span class="extra-label">السبحة الإلكترونية</span>
-          <span class="extra-sub">تسبيح واستغفار بعدّاد</span>
+        <a class="ctile" href="https://www.youtube.com/@eltareekelaallah1" target="_blank" rel="noopener">
+          <img src="assets/img/ui/tile-youtube.jpg" alt="قناتنا على يوتيوب" loading="lazy">
+          <span class="ctile-label">قناتنا على يوتيوب</span>
         </a>
-        <a class="extra-card" href="asma.html">
+        <a class="ctile" href="videos.html">
+          <img src="assets/img/ui/tile-videos.jpg" alt="الفيديوهات" loading="lazy">
+          <span class="ctile-label">الفيديوهات ‹</span>
+        </a>
+        <a class="ctile" href="adhkar.html">
           <img src="assets/img/ui/madinah.jpg" alt="المسجد النبوي الشريف" loading="lazy">
-          <span class="extra-label">أسماء الله الحسنى</span>
-          <span class="extra-sub">٩٩ اسمًا ببطاقات أنيقة</span>
+          <span class="ctile-label">الأذكار</span>
         </a>
-        <a class="extra-card" href="https://www.youtube.com/@eltareekelaallah1" target="_blank" rel="noopener">
-          <img src="assets/img/ui/kaaba.jpg" alt="قناة القرآن حياة على يوتيوب" loading="lazy">
-          <span class="extra-label">قناتنا على يوتيوب</span>
-          <span class="extra-sub">تلاوات وفيديوهات قرآنية</span>
+        <a class="ctile" href="asma.html">
+          <img src="assets/img/ui/tile-asma.jpg" alt="أسماء الله الحسنى" loading="lazy">
+          <span class="ctile-label">أسماء الله الحسنى ‹</span>
         </a>
       </div>
     </section>
@@ -209,14 +205,27 @@
   </nav>
 </div>
 
-<!-- video player modal -->
-<div id="video-modal" class="modal" hidden>
-  <div class="modal-backdrop" data-close></div>
-  <div class="modal-box video-box" role="dialog" aria-label="مشغل الفيديو">
-    <button class="modal-close" data-close type="button" aria-label="إغلاق">✕</button>
-    <div id="video-frame" class="video-frame"></div>
-    <p id="video-title" class="video-modal-title"></p>
-  </div>
+<!-- drawer menu -->
+<div id="drawer" class="drawer" hidden>
+  <div class="drawer-backdrop" data-drawer-close></div>
+  <nav class="drawer-panel" aria-label="قائمة الموقع">
+    <div class="drawer-head">
+      <img src="assets/img/ui/logo-emblem.png" alt="" width="38" height="38">
+      <strong>القرآن حياة</strong>
+      <button class="modal-close" data-drawer-close type="button" aria-label="إغلاق القائمة">✕</button>
+    </div>
+    <a href="index.html" class="drawer-link">🏠 الرئيسية</a>
+    <button class="drawer-link" data-goto-tab="quran" type="button">📖 المصحف الشريف</button>
+    <a href="favorites.html" class="drawer-link">⭐ المفضلة</a>
+    <a href="record.html" class="drawer-link">📊 سجلك اليومي</a>
+    <a href="recent.html" class="drawer-link">🕒 استمعت مؤخراً</a>
+    <a href="adhkar.html" class="drawer-link">🤲 الأذكار</a>
+    <a href="tasbih.html" class="drawer-link">📿 السبحة الإلكترونية</a>
+    <a href="asma.html" class="drawer-link">✨ أسماء الله الحسنى</a>
+    <a href="videos.html" class="drawer-link">🎬 الفيديوهات</a>
+    <a href="https://www.youtube.com/@eltareekelaallah1" target="_blank" rel="noopener" class="drawer-link">▶️ قناتنا على يوتيوب</a>
+    <button class="drawer-link" data-goto-tab="settings" type="button">⚙️ الإعدادات</button>
+  </nav>
 </div>
 
 <!-- ayah bottom sheet -->

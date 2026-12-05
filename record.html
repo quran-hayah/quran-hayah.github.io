@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>سجلك اليومي | القرآن حياة</title>
+<meta name="description" content="سجل نشاطك اليومي في تطبيق القرآن حياة.">
+<meta name="theme-color" content="#0a2e22">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/ui/favicon-32.png">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+.page-head{display:flex;align-items:center;gap:12px;padding:8px 0 16px}
+.page-head h1{font-size:1.4rem;color:var(--gold-2)}
+.back-btn{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--emerald-2);color:var(--gold-2);font-size:1.1rem;text-decoration:none;display:grid;place-items:center}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px}
+.stat-card{background:linear-gradient(160deg,var(--emerald-3),var(--emerald-2));border:1px solid var(--line);border-radius:var(--radius);padding:18px;text-align:center}
+.stat-card strong{display:block;font-size:1.9rem;color:var(--gold-2);font-weight:800}
+.stat-card span{font-size:.85rem;color:var(--cream)}
+.note{color:var(--gold-2);font-size:.85rem;text-align:center;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="app" style="padding:16px">
+  <div class="page-head">
+    <a class="back-btn" href="index.html" aria-label="عودة للرئيسية">→</a>
+    <h1>سجلك اليومي</h1>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card"><strong id="st-reads">٠</strong><span>آية قرأت تفسيرها اليوم</span></div>
+    <div class="stat-card"><strong id="st-listens">٠</strong><span>تلاوة استمعت إليها اليوم</span></div>
+    <div class="stat-card"><strong id="st-tasbih">٠</strong><span>تسبيحة اليوم</span></div>
+    <div class="stat-card"><strong id="st-tasbih-total">٠</strong><span>إجمالي التسبيح</span></div>
+  </div>
+  <p class="note">واظب على وردك اليومي، ولو آيات قليلة كل يوم.<br>«أحب الأعمال إلى الله أدومها وإن قل»</p>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const arNum=n=>Number(n).toLocaleString('ar-EG');
+function get(k,d){try{const v=localStorage.getItem('qh:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}}
+const day=new Date().toISOString().slice(0,10);
+const log=get('log:'+day,{reads:0,listens:0});
+$('#st-reads').textContent=arNum(log.reads||0);
+$('#st-listens').textContent=arNum(log.listens||0);
+$('#st-tasbih').textContent=arNum(get('tasbih:'+day,0));
+$('#st-tasbih-total').textContent=arNum(get('tasbih-total',0));
+</script>
+</body>
+</html>

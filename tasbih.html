@@ -61,6 +61,8 @@ function render(){
 }
 document.querySelector('#count-area').onclick=()=>{
   count++;total++;localStorage.setItem('qh:tasbih-total',JSON.stringify(total));
+  const dk='qh:tasbih:'+new Date().toISOString().slice(0,10);
+  localStorage.setItem(dk,JSON.stringify(JSON.parse(localStorage.getItem(dk)||'0')+1));
   if(count>0&&count%33===0&&navigator.vibrate)navigator.vibrate(60);
   render();
 };

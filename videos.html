@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>الفيديوهات | القرآن حياة</title>
+<meta name="description" content="فيديوهات قرآنية مختارة: تلاوات وأذكار من قناة القرآن حياة وغيرها.">
+<meta name="theme-color" content="#0a2e22">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/ui/favicon-32.png">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+.page-head{display:flex;align-items:center;gap:12px;padding:8px 0 16px}
+.page-head h1{font-size:1.4rem;color:var(--gold-2)}
+.back-btn{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--emerald-2);color:var(--gold-2);font-size:1.1rem;text-decoration:none;display:grid;place-items:center}
+</style>
+</head>
+<body>
+<div class="app" style="padding:16px">
+  <div class="page-head">
+    <a class="back-btn" href="index.html" aria-label="عودة للرئيسية">→</a>
+    <h1>الفيديوهات</h1>
+  </div>
+  <div class="section-tools" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+    <div id="video-filters" class="chips" role="tablist"></div>
+    <button id="video-layout" class="btn btn-ghost btn-sm" type="button" aria-label="تبديل العرض">عرض مربعات</button>
+  </div>
+  <div id="video-strip" class="video-strip"></div>
+</div>
+
+<div id="video-modal" class="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-box video-box" role="dialog" aria-label="مشغل الفيديو">
+    <button class="modal-close" data-close type="button" aria-label="إغلاق">✕</button>
+    <div id="video-frame" class="video-frame"></div>
+    <p id="video-title" class="video-modal-title"></p>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let VIDEOS=[],videoFilter='الكل',videoGrid=false;
+async function init(){
+  try{
+    VIDEOS=await (await fetch('assets/data/videos.json')).json();
+    const cats=['الكل',...new Set(VIDEOS.map(v=>v.c))];
+    $('#video-filters').innerHTML=cats.map(c=>`<button class="chip${c==='الكل'?' active':''}" data-c="${c}" type="button">${c}</button>`).join('');
+    $('#video-filters').addEventListener('click',e=>{
+      const b=e.target.closest('.chip');if(!b)return;
+      videoFilter=b.dataset.c;$$('#video-filters .chip').forEach(x=>x.classList.toggle('active',x===b));render();
+    });
+    $('#video-layout').onclick=()=>{videoGrid=!videoGrid;$('#video-layout').textContent=videoGrid?'عرض شريط':'عرض مربعات';render()};
+    render();
+  }catch(e){$('#video-strip').innerHTML='<p>تعذر تحميل الفيديوهات</p>'}
+}
+function fmtDur(s){const m=Math.floor(s/60),h=Math.floor(m/60);return (h?h+':':'')+String(m%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')}
+function render(){
+  const list=VIDEOS.filter(v=>videoFilter==='الكل'||v.c===videoFilter);
+  const el=$('#video-strip');
+  el.classList.toggle('grid',videoGrid);
+  el.innerHTML=list.map(v=>`
+    <button class="video-card" data-id="${v.id}" data-t="${encodeURIComponent(v.t)}" type="button">
+      <div class="video-thumb">
+        <img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="${v.t.replace(/"/g,'')}" loading="lazy">
+        <span class="video-play"><span>▶</span></span>
+        ${v.d?`<span class="video-dur">${fmtDur(v.d)}</span>`:''}
+      </div>
+      <span class="video-title">${v.t}</span>
+      <span class="video-cat">${v.c}</span>
+    </button>`).join('');
+  el.querySelectorAll('.video-card').forEach(c=>c.addEventListener('click',()=>{
+    const title=decodeURIComponent(c.dataset.t);
+    $('#video-frame').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${c.dataset.id}?autoplay=1&rel=0" title="${title.replace(/"/g,'')}" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    $('#video-title').textContent=title;
+    $('#video-modal').hidden=false;
+  }));
+}
+$$('[data-close]').forEach(el=>el.addEventListener('click',()=>{$('#video-modal').hidden=true;$('#video-frame').innerHTML=''}));
+init();
+</script>
+</body>
+</html>

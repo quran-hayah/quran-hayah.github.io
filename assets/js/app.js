@@ -58,70 +58,66 @@ async function shareText(text){
 }
 initVerse();
 
-/* ================= videos ================= */
-let VIDEOS=[],videoFilter='الكل',videoGrid=false;
-async function initVideos(){
-  try{
-    VIDEOS=await loadJSON('assets/data/videos.json');
-    const cats=['الكل',...new Set(VIDEOS.map(v=>v.c))];
-    $('#video-filters').innerHTML=cats.map(c=>`<button class="chip${c==='الكل'?' active':''}" data-c="${c}" type="button">${c}</button>`).join('');
-    $('#video-filters').addEventListener('click',e=>{
-      const b=e.target.closest('.chip');if(!b)return;
-      videoFilter=b.dataset.c;$$('#video-filters .chip').forEach(x=>x.classList.toggle('active',x===b));renderVideos();
-    });
-    $('#video-layout').onclick=()=>{videoGrid=!videoGrid;$('#video-layout').textContent=videoGrid?'عرض شريط':'عرض مربعات';renderVideos()};
-    renderVideos();
-  }catch(e){$('#video-strip').innerHTML='<p>تعذر تحميل الفيديوهات</p>'}
-}
-function renderVideos(){
-  const list=VIDEOS.filter(v=>videoFilter==='الكل'||v.c===videoFilter);
-  const el=$('#video-strip');
-  el.classList.toggle('grid',videoGrid);
-  el.innerHTML=list.map(v=>`
-    <button class="video-card" data-id="${v.id}" data-t="${encodeURIComponent(v.t)}" type="button">
-      <div class="video-thumb">
-        <img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="${v.t.replace(/"/g,'')}" loading="lazy">
-        <span class="video-play"><span>▶</span></span>
-        ${v.d?`<span class="video-dur">${fmtDur(v.d)}</span>`:''}
-      </div>
-      <span class="video-title">${v.t}</span>
-      <span class="video-cat">${v.c}</span>
-    </button>`).join('');
-  el.querySelectorAll('.video-card').forEach(c=>c.addEventListener('click',()=>openVideo(c.dataset.id,decodeURIComponent(c.dataset.t))));
-}
-function fmtDur(s){const m=Math.floor(s/60),h=Math.floor(m/60);return (h?h+':':'')+String(m%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')}
-function openVideo(id,title){
-  $('#video-frame').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="${title.replace(/"/g,'')}" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-  $('#video-title').textContent=title;
-  $('#video-modal').hidden=false;
-}
-initVideos();
-
 /* ---------- modals close ---------- */
 $$('[data-close]').forEach(el=>el.addEventListener('click',()=>{
   const m=el.closest('.modal,.sheet');
-  if(m){m.hidden=true;if(m.id==='video-modal')$('#video-frame').innerHTML='';if(m.id==='ayah-sheet')stopPlayer()}
+  if(m){m.hidden=true;if(m.id==='ayah-sheet')stopPlayer()}
 }));
 
-/* ================= prayer times ================= */
-const PRAYERS=[['fajr','الفجر'],['sunrise','الشروق'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
-let CITIES=[];
-async function initPrayer(){
-  try{CITIES=await loadJSON('assets/data/cities.json')}catch(e){CITIES=[]}
-  const sel=$('#city-select');
-  sel.innerHTML='<option value="">اختر المدينة يدويا…</option>'+CITIES.map((c,i)=>`<option value="${i}">${c.n}</option>`).join('');
-  sel.onchange=()=>{const c=CITIES[sel.value];if(c){store.set('loc',{la:c.la,lo:c.lo,name:c.n});renderPrayer()}};
-  $('#locate-auto').onclick=()=>{
-    if(!navigator.geolocation)return toast('المتصفح لا يدعم تحديد الموقع');
-    toast('جار تحديد موقعك…');
-    navigator.geolocation.getCurrentPosition(
-      p=>{store.set('loc',{la:p.coords.latitude,lo:p.coords.longitude,name:'موقعك الحالي'});renderPrayer();toast('تم تحديد موقعك')},
-      ()=>toast('تعذر الوصول لموقعك، اختر المدينة يدويا'),
-      {timeout:12000});
-  };
-  renderPrayer();
-  setInterval(tickCountdown,1000);
+/* ---------- drawer menu ---------- */
+$('#menu-btn').addEventListener('click',()=>{$('#drawer').hidden=false});
+$$('[data-drawer-close]').forEach(el=>el.addEventListener('click',()=>{$('#drawer').hidden=true}));
+$$('[data-goto-tab]').forEach(el=>el.addEventListener('click',()=>{
+  const b=$(`.nav-btn[data-view="${el.dataset.gotoTab}"]`);
+  if(b)b.click();
+  $('#drawer').hidden=true;
+}));
+
+/* ---------- activity tracking ---------- */
+function todayKey(){return 'log:'+new Date().toISOString().slice(0,10)}
+function bumpLog(field){
+  const k=todayKey();
+  const log=store.get(k,{reads:0,listens:0});
+  log[field]=(log[field]||0)+1;
+  store.set(k,log);
 }
+function pushRecent(entry){
+  const list=store.get('recent-listens',[]);
+  list.unshift(entry);
+  store.set('recent-listens',list.slice(0,20));
+}
+function addFavorite(f){
+  const list=store.get('favorites',[]);
+  if(!list.some(x=>x.s===f.s&&x.a===f.a)){list.unshift(f);store.set('favorites',list)}
+}
+
+/* ---------- cross-page navigation ---------- */
+(function handlePending(){
+  const goto=store.get('pending-goto',null);
+  const play=store.get('pending-play',null);
+  if(!goto&&!play)return;
+  store.set('pending-goto',null);store.set('pending-play',null);
+  const target=play||goto;
+  $(`.nav-btn[data-view="quran"]`).click();
+  setTimeout(()=>{
+    if(!Q){setTimeout(()=>handlePendingRetry(target,play),600);return}
+    handlePendingRetry(target,play);
+  },300);
+  function handlePendingRetry(t,isPlay){
+    if(!Q)return;
+    openSurah(t.s,t.a);
+    setTimeout(()=>{
+      const el=$('#mushaf-body').querySelector(`[data-ayah="${t.a}"]`);
+      if(el){el.scrollIntoView({block:'center'});el.style.background='rgba(212,175,55,.3)';setTimeout(()=>el.style.background='',1800)}
+      openAyahSheet(t.s,t.a);
+      if(isPlay&&isPlay.reciter){player.reciter=isPlay.reciter;store.set('reciter',player.reciter);openReciterModal(t.s,t.a)}
+    },400);
+  }
+})();
+
+/* ================= prayer times ================= */
+const PRAYERS=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
+const fmt24=d=>d?d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'--:--';
 function prayerTimes(){
   const loc=store.get('loc',{la:30.0444,lo:31.2357,name:'القاهرة، مصر'});
   const method=store.get('method','Egyptian');
@@ -135,11 +131,10 @@ function renderPrayer(){
     const {pt,loc}=prayerTimes();
     $('#prayer-loc').textContent=loc.name;
     const next=pt.nextPrayer&&pt.nextPrayer();
-    $('#prayer-table').innerHTML=PRAYERS.map(([k,n])=>{
-      const t=pt[k];
+    $('#prayer-row').innerHTML=PRAYERS.map(([k,n])=>{
       const isNext=next===k||(next==='none'&&k==='fajr');
-      return `<tr class="${isNext?'next':''}"><td>${n}</td><td>${fmtTime(t)}</td></tr>`;
-    }).join('');
+      return `<div class="prayer-tile${isNext?' now':''}"><span class="pt-icon" aria-hidden="true">🕌</span><span class="pt-name">${n}</span><span class="pt-time">${fmt24(pt[k])}</span></div>`;
+    }).join('')+`<div class="prayer-tile next-tile"><span class="pt-next-label" id="prayer-next-name">—</span><span class="pt-count" id="prayer-countdown">--:--:--</span></div>`;
     tickCountdown();
   }catch(e){}
 }
@@ -147,16 +142,18 @@ function tickCountdown(){
   try{
     const {pt}=prayerTimes();
     const next=pt.nextPrayer&&pt.nextPrayer();
+    if(!$('#prayer-countdown'))return;
     if(!next||next==='none'){$('#prayer-next-name').textContent='الفجر غدا';$('#prayer-countdown').textContent='—';return}
     const t=pt[next];const names=Object.fromEntries(PRAYERS);
     const diff=t-new Date();
     if(diff<0)return;
     const h=Math.floor(diff/36e5),m=Math.floor(diff%36e5/6e4),s=Math.floor(diff%6e4/1e3);
-    $('#prayer-next-name').textContent='متبقي على '+names[next];
-    $('#prayer-countdown').textContent=`${arNum(String(h).padStart(2,'0'))}:${arNum(String(m).padStart(2,'0'))}:${arNum(String(s).padStart(2,'0'))}`;
+    $('#prayer-next-name').textContent=names[next]+' بعد';
+    $('#prayer-countdown').textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
   }catch(e){}
 }
-initPrayer();
+renderPrayer();
+setInterval(tickCountdown,1000);
 
 /* ================= quran ================= */
 let Q=null,TAF=null,curSurah=1;
@@ -225,8 +222,9 @@ async function openAyahSheet(sn,an){
   }catch(e){$('#sheet-tafsir').textContent='تعذر تحميل التفسير'}
   $('#sheet-copy').onclick=async()=>{try{await navigator.clipboard.writeText(`﴿ ${s.a[an-1]} ﴾ — سورة ${s.name}، الآية ${an}`);toast('تم نسخ الآية')}catch(e){}};
   $('#sheet-share').onclick=()=>shareText(`﴿ ${s.a[an-1]} ﴾ — سورة ${s.name}، الآية ${an} | عبر تطبيق القرآن حياة`);
-  $('#sheet-bookmark').onclick=()=>{store.set('bookmark',{s:sn,a:an});toast('تم حفظ العلامة عند هذه الآية')};
+  $('#sheet-bookmark').onclick=()=>{store.set('bookmark',{s:sn,a:an});addFavorite({s:sn,a:an,n:s.name,x:s.a[an-1],ts:Date.now()});toast('تم حفظ الآية في المفضلة')};
   $('#sheet-play').onclick=()=>{openReciterModal(sn,an)};
+  bumpLog('reads');
 }
 
 /* ================= audio player ================= */
@@ -251,6 +249,8 @@ function playAyah(){
   if(!player.audio){player.audio=new Audio();player.audio.addEventListener('ended',()=>{player.playing=false;$('#sp-toggle').textContent='▶'});player.audio.addEventListener('error',()=>toast('تعذر تشغيل الصوت'))}
   player.audio.src=url;player.audio.play().catch(()=>toast('اضغط تشغيل مرة أخرى'));
   player.playing=true;
+  bumpLog('listens');
+  pushRecent({reciter:r.id,reciterName:r.name,s:player.sn,a:player.a,surahName:Q[player.sn-1].name,ts:Date.now()});
   $('#sheet-player').hidden=false;
   $('#sp-photo').src=r.img;
   $('#sp-title').textContent=r.name;
