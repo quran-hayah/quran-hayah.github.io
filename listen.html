@@ -48,6 +48,7 @@
   <input id="search" class="input search-box" type="search" placeholder="ابحث عن سورة…" aria-label="ابحث عن سورة">
   <div id="surah-list"></div>
   <div id="ls-player" class="ls-player">
+    <audio id="ls-audio" preload="none"></audio>
     <img id="ls-photo" src="assets/img/reciters/alafasy.jpg" alt="">
     <div class="ls-info"><strong id="ls-title"></strong><span id="ls-sub"></span></div>
     <button id="ls-toggle" class="tool-btn" type="button" aria-label="إيقاف مؤقت أو تشغيل">⏸</button>
@@ -78,7 +79,7 @@ const RECITERS=[
   {id:'saoodshuraym',br:64,name:'سعود الشريم',img:'assets/img/reciters/shuraim.png'},
   {id:'abdurrahmaansudais',br:192,name:'عبد الرحمن السديس',img:'assets/img/reciters/sudais.jpg'},
 ];
-let SURAHS=[],curSurah=0,audio=null,reciter=store.get('reciter','alafasy');
+let SURAHS=[],curSurah=0,reciter=store.get('reciter','alafasy');
 async function init(){
   try{
     const j=await (await fetch('https://api.quran.com/api/v4/chapters?language=ar')).json();
@@ -114,8 +115,9 @@ function playSurah(){
   const r=RECITERS.find(x=>x.id===reciter)||RECITERS[0];
   const s=SURAHS.find(x=>x.id===curSurah);
   const url=`https://cdn.islamic.network/quran/audio-surah/${r.br}/ar.${r.id}/${curSurah}.mp3`;
-  if(!audio){
-    audio=new Audio();
+  const audio=$('#ls-audio');
+  if(!audio.dataset.init){
+    audio.dataset.init='1';
     audio.addEventListener('error',()=>{$('#ls-title').textContent='تعذر تشغيل الصوت'});
     audio.addEventListener('ended',()=>{$('#ls-toggle').textContent='▶'});
   }
@@ -133,11 +135,12 @@ function playSurah(){
   render($('#search').value.trim());
 }
 $('#ls-toggle').onclick=()=>{
-  if(!audio)return;
+  const audio=$('#ls-audio');
+  if(!audio.src)return;
   if(audio.paused){audio.play();$('#ls-toggle').textContent='⏸'}
   else{audio.pause();$('#ls-toggle').textContent='▶'}
 };
-$('#ls-stop').onclick=()=>{if(audio)audio.pause();$('#ls-player').classList.remove('on');curSurah=0;render($('#search').value.trim())};
+$('#ls-stop').onclick=()=>{$('#ls-audio').pause();$('#ls-player').classList.remove('on');curSurah=0;render($('#search').value.trim())};
 $$('[data-close]').forEach(el=>el.addEventListener('click',()=>{const m=el.closest('.modal');if(m)m.hidden=true}));
 init();
 </script>
