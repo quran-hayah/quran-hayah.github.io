@@ -114,10 +114,10 @@ body{background:#06130e}
     </div>
   </div>
   <div id="page" class="page theme-sepia">
-    <img class="corner tl" src="assets/img/ui/corner-gold.png" alt="" aria-hidden="true">
-    <img class="corner tr" src="assets/img/ui/corner-gold.png" alt="" aria-hidden="true">
-    <img class="corner bl" src="assets/img/ui/corner-gold.png" alt="" aria-hidden="true">
-    <img class="corner br" src="assets/img/ui/corner-gold.png" alt="" aria-hidden="true">
+    <img class="corner tl" src="assets/img/ui/corner-gold.webp" alt="" aria-hidden="true">
+    <img class="corner tr" src="assets/img/ui/corner-gold.webp" alt="" aria-hidden="true">
+    <img class="corner bl" src="assets/img/ui/corner-gold.webp" alt="" aria-hidden="true">
+    <img class="corner br" src="assets/img/ui/corner-gold.webp" alt="" aria-hidden="true">
     <div class="page-loading">جار تحميل الصفحة…</div>
   </div>
   <div class="reader-nav">
@@ -134,47 +134,54 @@ body{background:#06130e}
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem('qh:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('qh:'+k,JSON.stringify(v))}catch(e){}}};
 const arNum=n=>Number(n).toLocaleString('ar-EG');
-let page=Math.min(604,Math.max(1,+store.get('read-page',1)));
-let CHAPTERS=null;
+let page=Math.min(604,Math.max(1,+new URLSearchParams(location.search).get('p')||+store.get('read-page',1)));
+let CHAPTERS=null,PAGES=null;
 function toastMsg(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
-async function fetchJSON(url,ck){
-  const c=store.get(ck,null);if(c)return c;
-  const r=await fetch(url);if(!r.ok)throw new Error(url);
-  const j=await r.json();store.set(ck,j);return j;
+async function loadData(){
+  if(CHAPTERS&&PAGES)return;
+  const [c,p]=await Promise.all([
+    fetch('assets/data/surahs.json').then(r=>r.json()),
+    fetch('assets/data/pages.json').then(r=>r.json())
+  ]);
+  CHAPTERS=c;PAGES=p;
 }
 async function initChapters(){
-  if(CHAPTERS)return CHAPTERS;
-  try{
-    const j=await fetchJSON('https://api.quran.com/api/v4/chapters?language=ar','chapters-ar');
-    CHAPTERS=j.chapters;
-  }catch(e){CHAPTERS=[]}
+  await loadData();
   const sel=$('#surah-pick');
-  sel.innerHTML=CHAPTERS.map(c=>`<option value="${c.id}">سورة ${c.name_arabic}</option>`).join('');
-  sel.onchange=()=>{const c=CHAPTERS.find(x=>x.id==sel.value);if(c&&c.pages)goPage(c.pages[0])};
-  return CHAPTERS;
+  sel.innerHTML=CHAPTERS.map(c=>`<option value="${c.n}">سورة ${c.name}</option>`).join('');
+  sel.onchange=()=>{const c=CHAPTERS.find(x=>x.n==sel.value);if(c)goPage(c.p)};
+  const goto=new URLSearchParams(location.search).get('goto');
+  if(goto){
+    const [gs,ga]=goto.split(':').map(Number);
+    if(gs&&ga){for(let i=0;i<604;i++){if(PAGES[i].some(x=>x[0]===gs&&x[1]===ga)){page=i+1;break}}}
+  }
 }
-function renderPage(data){
+function renderPage(ayahs){
   const el=$('#page');
   const corners=el.querySelectorAll('.corner');
   let html='',lastSurah=0,firstBlock=true;
-  for(const a of data.ayahs){
-    const s=a.surah.number,n=a.numberInSurah||1;
+  for(const [s,n,raw] of ayahs){
+    let text=raw;
     if(s!==lastSurah){
+      const starts=n===1;
       lastSurah=s;
-      const name=a.surah.name.replace('سُورَةُ','سورة ');
-      if(n===1&&!firstBlock)html+=`<div class="page-surah">${name}</div>`;
-      if(s!==9&&n===1)html+='<span class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span>';
+      const name=(CHAPTERS.find(c=>c.n===s)||{}).name||'';
+      if(starts&&!firstBlock)html+=`<div class="page-surah">سورة ${name}</div>`;
+      if(s!==9&&starts)html+='<span class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span>';
     }
     firstBlock=false;
-    if(s!==9&&n===1)continue;
+    if(s!==9&&n===1){
+      text=text.replace(/^بِسْمِ\s*\S+\s*\S+\s*\S+\s*/,'');
+      if(s===1)continue;
+    }
     const shown=s===1?n-1:n;
-    html+=`<span class="ayah-line">${a.text} <span class="ayah-no">(${arNum(shown)})</span></span>`;
+    html+=`<span class="ayah-line">${text} <span class="ayah-no">(${arNum(shown)})</span></span>`;
   }
   el.innerHTML=html?`<div class="page-body">${html}</div>`:'<div class="page-loading">تعذر عرض الصفحة</div>';
   corners.forEach(c=>el.prepend(c));
   $('#page-num').textContent=page+'/604';
   const sel=$('#surah-pick');
-  if(CHAPTERS&&CHAPTERS.length&&data.ayahs.length)sel.value=data.ayahs[0].surah.number;
+  if(ayahs.length)sel.value=ayahs[0][0];
 }
 async function loadPage(){
   const el=$('#page');
@@ -182,8 +189,8 @@ async function loadPage(){
   el.innerHTML='<div class="page-loading">جار تحميل الصفحة…</div>';
   corners.forEach(c=>el.prepend(c));
   try{
-    const j=await fetchJSON(`https://api.alquran.cloud/v1/page/${page}/quran-uthmani`,'page-'+page);
-    renderPage(j.data);
+    await loadData();
+    renderPage(PAGES[page-1]);
     store.set('read-page',page);
   }catch(e){
     $('#page').innerHTML='<div class="page-loading">تعذر تحميل الصفحة، تحقق من الاتصال ثم حاول مجددا</div>';

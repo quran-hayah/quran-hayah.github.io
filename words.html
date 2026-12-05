@@ -45,17 +45,18 @@
 <script>
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem('qh:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('qh:'+k,JSON.stringify(v))}catch(e){}}};
-let WORDS=null,CHAPTERS=[];
+let WORDS=null,CHAPTERS=[],PAGES=null;
 async function init(){
   $('#w-list').innerHTML='<div class="w-empty">جار تحميل البيانات…</div>';
   try{
-    const [w,c]=await Promise.all([
+    const [w,c,p]=await Promise.all([
       fetch('assets/data/words.json').then(r=>r.json()),
-      fetch('https://api.quran.com/api/v4/chapters?language=ar').then(r=>r.json())
+      fetch('assets/data/surahs.json').then(r=>r.json()),
+      fetch('assets/data/pages.json').then(r=>r.json())
     ]);
-    WORDS=w;CHAPTERS=c.chapters;
+    WORDS=w;CHAPTERS=c;PAGES=p;
   }catch(e){$('#w-list').innerHTML='<div class="w-empty">تعذر تحميل البيانات</div>';return}
-  $('#w-surah').innerHTML=CHAPTERS.map(c=>`<option value="${c.id}">سورة ${c.name_arabic}</option>`).join('');
+  $('#w-surah').innerHTML=CHAPTERS.map(c=>`<option value="${c.n}">سورة ${c.name}</option>`).join('');
   fillAyahs();show();
 }
 function fillAyahs(){
@@ -70,8 +71,7 @@ async function show(){
   const words=(WORDS&&WORDS[s]&&WORDS[s][a])||[];
   $('#w-ayah-text').textContent='…';
   try{
-    const j=await fetch(`https://api.alquran.cloud/v1/ayah/${s}:${a}/quran-uthmani`).then(r=>r.json());
-    $('#w-ayah-text').textContent=j.data.text;
+    outer: for(const p of PAGES){for(const [ps,pa,pt] of p){if(ps==s&&pa==a){$('#w-ayah-text').textContent=pt;break outer}}}
   }catch(e){$('#w-ayah-text').textContent=''}
   $('#w-list').innerHTML=words.length
     ? words.map(w=>`<div class="w-card"><div class="word">${w[0]}</div><div class="mean">${w[1]}</div></div>`).join('')

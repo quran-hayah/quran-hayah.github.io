@@ -11,14 +11,14 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTi
 async function loadJSON(url){const r=await fetch(url);if(!r.ok)throw new Error(url);return r.json()}
 
 const RECITERS=[
-  {id:'alafasy',br:128,name:'مشاري راشد العفاسي',img:'assets/img/reciters/alafasy.jpg'},
-  {id:'abdulbasitmurattal',br:192,name:'عبد الباسط عبد الصمد',img:'assets/img/reciters/abdulbasit.png'},
-  {id:'minshawi',br:128,name:'محمد صديق المنشاوي',img:'assets/img/reciters/minshawi.jpg'},
-  {id:'husary',br:128,name:'محمود خليل الحصري',img:'assets/img/reciters/husary.jpg'},
-  {id:'mahermuaiqly',br:128,name:'ماهر المعيقلي',img:'assets/img/reciters/maher.jpg'},
-  {id:'ahmedajamy',br:128,name:'أحمد بن علي العجمي',img:'assets/img/reciters/ajamy.png'},
-  {id:'saoodshuraym',br:64,name:'سعود الشريم',img:'assets/img/reciters/shuraim.png'},
-  {id:'abdurrahmaansudais',br:192,name:'عبد الرحمن السديس',img:'assets/img/reciters/sudais.jpg'},
+  {id:'alafasy',br:128,name:'مشاري راشد العفاسي',img:'assets/img/reciters/alafasy.webp'},
+  {id:'abdulbasitmurattal',br:192,name:'عبد الباسط عبد الصمد',img:'assets/img/reciters/abdulbasit.webp'},
+  {id:'minshawi',br:128,name:'محمد صديق المنشاوي',img:'assets/img/reciters/minshawi.webp'},
+  {id:'husary',br:128,name:'محمود خليل الحصري',img:'assets/img/reciters/husary.webp'},
+  {id:'mahermuaiqly',br:128,name:'ماهر المعيقلي',img:'assets/img/reciters/maher.webp'},
+  {id:'ahmedajamy',br:128,name:'أحمد بن علي العجمي',img:'assets/img/reciters/ajamy.webp'},
+  {id:'saoodshuraym',br:64,name:'سعود الشريم',img:'assets/img/reciters/shuraim.webp'},
+  {id:'abdurrahmaansudais',br:192,name:'عبد الرحمن السديس',img:'assets/img/reciters/sudais.webp'},
 ];
 let BISM='';
 
@@ -49,7 +49,7 @@ async function initVerse(){
     $('#verse-text').textContent='﴿ '+v.x+' ﴾';
     $('#verse-ref').textContent=`سورة ${v.n} · الآية ${arNum(v.a)}`;
     $('#verse-share').onclick=()=>shareText(`﴿ ${v.x} ﴾ — سورة ${v.n}، الآية ${v.a} | عبر تطبيق القرآن حياة`);
-    $('#verse-goto').onclick=()=>{openSurah(v.s,v.a);$$('.nav-btn')[1].click();setTimeout(()=>{const el=$('#mushaf-body').querySelector(`[data-ayah="${v.a}"]`);if(el){el.scrollIntoView({block:'center'});el.style.background='rgba(212,175,55,.3)';setTimeout(()=>el.style.background='',1800)}},400)};
+    $('#verse-goto').onclick=()=>{location.href=`read.html?goto=${v.s}:${v.a}`};
   }catch(e){$('#verse-text').textContent='تعذر تحميل آية اليوم'}
 }
 async function shareText(text){

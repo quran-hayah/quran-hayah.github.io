@@ -9,6 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/ui/favicon-32.png">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="assets/css/app.css">
+<link rel="preconnect" href="https://cdn.mp3quran.net" crossorigin>
 <style>
 .page-head{display:flex;align-items:center;gap:12px;padding:8px 0 16px}
 .page-head h1{font-size:1.4rem;color:var(--gold-2)}
@@ -49,7 +50,7 @@
   <div id="surah-list"></div>
   <div id="ls-player" class="ls-player">
     <audio id="ls-audio" preload="none"></audio>
-    <img id="ls-photo" src="assets/img/reciters/alafasy.jpg" alt="">
+    <img id="ls-photo" src="assets/img/reciters/alafasy.webp" alt="">
     <div class="ls-info"><strong id="ls-title"></strong><span id="ls-sub"></span></div>
     <button id="ls-toggle" class="tool-btn" type="button" aria-label="إيقاف مؤقت أو تشغيل">⏸</button>
     <button id="ls-stop" class="tool-btn" type="button" aria-label="إيقاف">✕</button>
@@ -70,31 +71,30 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{const v=localStorage.getItem('qh:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('qh:'+k,JSON.stringify(v))}catch(e){}}};
 const arNum=n=>Number(n).toLocaleString('ar-EG');
 const RECITERS=[
-  {id:'alafasy',br:128,name:'مشاري راشد العفاسي',img:'assets/img/reciters/alafasy.jpg'},
-  {id:'abdulbasitmurattal',br:192,name:'عبد الباسط عبد الصمد',img:'assets/img/reciters/abdulbasit.png'},
-  {id:'minshawi',br:128,name:'محمد صديق المنشاوي',img:'assets/img/reciters/minshawi.jpg'},
-  {id:'husary',br:128,name:'محمود خليل الحصري',img:'assets/img/reciters/husary.jpg'},
-  {id:'mahermuaiqly',br:128,name:'ماهر المعيقلي',img:'assets/img/reciters/maher.jpg'},
-  {id:'ahmedajamy',br:128,name:'أحمد بن علي العجمي',img:'assets/img/reciters/ajamy.png'},
-  {id:'saoodshuraym',br:64,name:'سعود الشريم',img:'assets/img/reciters/shuraim.png'},
-  {id:'abdurrahmaansudais',br:192,name:'عبد الرحمن السديس',img:'assets/img/reciters/sudais.jpg'},
+  {id:'alafasy',path:'mishary-alafasy/r1',name:'مشاري راشد العفاسي',img:'assets/img/reciters/alafasy.webp'},
+  {id:'abdulbasit',path:'abdulbasit-abdulsamad/r3',name:'عبد الباسط عبد الصمد',img:'assets/img/reciters/abdulbasit.webp'},
+  {id:'minshawi',path:'muhammad-minshawi/r1',name:'محمد صديق المنشاوي',img:'assets/img/reciters/minshawi.webp'},
+  {id:'husary',path:'mahmoud-husary/r1',name:'محمود خليل الحصري',img:'assets/img/reciters/husary.webp'},
+  {id:'maher',path:'maher-muaiqly/r1',name:'ماهر المعيقلي',img:'assets/img/reciters/maher.webp'},
+  {id:'ajamy',path:'ahmad-ajmi/r1',name:'أحمد بن علي العجمي',img:'assets/img/reciters/ajamy.webp'},
+  {id:'shuraym',path:'saud-shuraim/r1',name:'سعود الشريم',img:'assets/img/reciters/shuraim.webp'},
+  {id:'sudais',path:'abdulrahman-sudais/r1',name:'عبد الرحمن السديس',img:'assets/img/reciters/sudais.webp'},
 ];
 let SURAHS=[],curSurah=0,reciter=store.get('reciter','alafasy');
 async function init(){
   try{
-    const j=await (await fetch('https://api.quran.com/api/v4/chapters?language=ar')).json();
-    SURAHS=j.chapters;
+    SURAHS=await (await fetch('assets/data/surahs.json')).json();
   }catch(e){$('#surah-list').innerHTML='<p style="text-align:center;padding:30px">تعذر تحميل قائمة السور</p>';return}
   render('');
   $('#search').addEventListener('input',e=>render(e.target.value.trim()));
 }
 function render(q){
-  const list=SURAHS.filter(s=>!q||s.name_arabic.includes(q)||String(s.id)===q);
+  const list=SURAHS.filter(s=>!q||s.name.includes(q)||String(s.n)===q);
   $('#surah-list').innerHTML=list.map(s=>`
-    <button class="surah-row${s.id===curSurah?' playing':''}" data-id="${s.id}" type="button">
-      <span class="num">${arNum(s.id)}</span>
-      <span class="nm">${s.name_arabic}</span>
-      <span class="meta">${s.revelation_place==='makkah'?'مكية':'مدنية'} · ${arNum(s.verses_count)} آية</span>
+    <button class="surah-row${s.n===curSurah?' playing':''}" data-id="${s.n}" type="button">
+      <span class="num">${arNum(s.n)}</span>
+      <span class="nm">${s.name}</span>
+      <span class="meta">${s.t} · ${arNum(s.a)} آية</span>
     </button>`).join('');
   $('#surah-list').querySelectorAll('.surah-row').forEach(b=>b.onclick=()=>pickReciter(+b.dataset.id));
 }
@@ -113,8 +113,8 @@ function pickReciter(sid){
 }
 function playSurah(){
   const r=RECITERS.find(x=>x.id===reciter)||RECITERS[0];
-  const s=SURAHS.find(x=>x.id===curSurah);
-  const url=`https://cdn.islamic.network/quran/audio-surah/${r.br}/ar.${r.id}/${curSurah}.mp3`;
+  const s=SURAHS.find(x=>x.n===curSurah);
+  const url=`https://cdn.mp3quran.net/audio/${r.path}/${String(curSurah).padStart(3,'0')}.mp3`;
   const audio=$('#ls-audio');
   if(!audio.dataset.init){
     audio.dataset.init='1';
@@ -123,14 +123,14 @@ function playSurah(){
   }
   audio.src=url;audio.play().catch(()=>{});
   $('#ls-photo').src=r.img;
-  $('#ls-title').textContent=`سورة ${s?s.name_arabic:''}`;
+  $('#ls-title').textContent=`سورة ${s?s.name:''}`;
   $('#ls-sub').textContent=r.name;
   $('#ls-toggle').textContent='⏸';
   $('#ls-player').classList.add('on');
   const log=store.get('log:'+new Date().toISOString().slice(0,10),{reads:0,listens:0});
   log.listens=(log.listens||0)+1;store.set('log:'+new Date().toISOString().slice(0,10),log);
   const rec=store.get('recent-listens',[]);
-  rec.unshift({reciter:r.id,reciterName:r.name,s:curSurah,a:1,surahName:s?s.name_arabic:'',ts:Date.now()});
+  rec.unshift({reciter:r.id,reciterName:r.name,s:curSurah,a:1,surahName:s?s.name:'',ts:Date.now()});
   store.set('recent-listens',rec.slice(0,20));
   render($('#search').value.trim());
 }

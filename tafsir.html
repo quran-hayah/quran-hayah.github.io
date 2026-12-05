@@ -45,19 +45,19 @@
 
   <div id="tf-list">
     <button class="tf-card" data-t="14" type="button">
-      <img src="assets/img/ui/tafsir-ibnkathir.jpg" alt="تفسير ابن كثير">
+      <img src="assets/img/ui/tafsir-ibnkathir.webp" alt="تفسير ابن كثير">
       <div><strong>تفسير ابن كثير</strong><span>التفسير الشهير والمختصر</span></div>
     </button>
     <button class="tf-card" data-t="15" type="button">
-      <img src="assets/img/ui/tafsir-tabari.jpg" alt="تفسير الطبري">
+      <img src="assets/img/ui/tafsir-tabari.webp" alt="تفسير الطبري">
       <div><strong>تفسير الطبري</strong><span>أحد أعظم التفاسير وأقدمها</span></div>
     </button>
     <button class="tf-card" data-t="91" type="button">
-      <img src="assets/img/ui/tafsir-saadi.jpg" alt="تفسير السعدي">
+      <img src="assets/img/ui/tafsir-saadi.webp" alt="تفسير السعدي">
       <div><strong>تفسير السعدي</strong><span>تفسير سهل وميسر</span></div>
     </button>
     <button class="tf-card" data-t="jalalayn" type="button">
-      <img src="assets/img/ui/tafsir-jalalayn.jpg" alt="تفسير الجلالين">
+      <img src="assets/img/ui/tafsir-jalalayn.webp" alt="تفسير الجلالين">
       <div><strong>تفسير الجلالين</strong><span>مختصر ومفيد</span></div>
     </button>
   </div>
@@ -81,25 +81,24 @@ let CHAPTERS=[],JAL=null,curT=14;
 async function fetchJSON(url,ck){const c=store.get(ck,null);if(c)return c;const r=await fetch(url);if(!r.ok)throw new Error(url);const j=await r.json();store.set(ck,j);return j}
 async function initChapters(){
   if(CHAPTERS.length)return;
-  const j=await fetchJSON('https://api.quran.com/api/v4/chapters?language=ar','chapters-ar');
-  CHAPTERS=j.chapters;
-  $('#tf-surah').innerHTML=CHAPTERS.map(c=>`<option value="${c.id}">سورة ${c.name_arabic}</option>`).join('');
+  CHAPTERS=await (await fetch('assets/data/surahs.json')).json();
+  $('#tf-surah').innerHTML=CHAPTERS.map(c=>`<option value="${c.n}">سورة ${c.name}</option>`).join('');
   fillAyahs();
 }
 function fillAyahs(){
-  const s=CHAPTERS.find(c=>c.id==$('#tf-surah').value)||CHAPTERS[0];
+  const s=CHAPTERS.find(c=>c.n==$('#tf-surah').value)||CHAPTERS[0];
   if(!s)return;
-  $('#tf-ayah').innerHTML=Array.from({length:s.verses_count},(_,i)=>`<option value="${i+1}">الآية ${i+1}</option>`).join('');
+  $('#tf-ayah').innerHTML=Array.from({length:s.a},(_,i)=>`<option value="${i+1}">الآية ${i+1}</option>`).join('');
 }
 async function loadTafsir(){
   const s=$('#tf-surah').value,a=$('#tf-ayah').value;
   if(!s||!a)return;
-  $('#tf-src').textContent=NAMES[curT]+` · سورة ${CHAPTERS.find(c=>c.id==s)?.name_arabic||''} · الآية ${a}`;
+  $('#tf-src').textContent=NAMES[curT]+` · سورة ${CHAPTERS.find(c=>c.n==s)?.name||''} · الآية ${a}`;
   $('#tf-ayah-text').textContent='…';
   $('#tf-body').textContent='جار التحميل…';
   try{
-    const vj=await fetchJSON(`https://api.alquran.cloud/v1/ayah/${s}:${a}/quran-uthmani`,'v-'+s+'-'+a);
-    $('#tf-ayah-text').textContent=vj.data.text;
+    const pg=await (await fetch('assets/data/pages.json')).json();
+    outer: for(const p of pg){for(const [ps,pa,pt] of p){if(ps==s&&pa==a){$('#tf-ayah-text').textContent=pt;break outer}}}
   }catch(e){$('#tf-ayah-text').textContent=''}
   try{
     if(curT==='jalalayn'){
