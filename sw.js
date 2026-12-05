@@ -1,4 +1,4 @@
-const CACHE='qh-v2.0.3';
+const CACHE='qh-v2.0.4';
 const CORE=['.','index.html','assets/css/app.css','assets/js/app.js','assets/js/adhan.umd.min.js','assets/fonts/fonts.css','assets/data/verses.json','assets/data/videos.json','assets/data/cities.json','assets/data/adhkar.json','assets/data/asma.json','assets/img/ui/logo-192.png','assets/img/ui/logo-512.png','assets/img/ui/favicon-32.png','assets/img/ui/bg.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

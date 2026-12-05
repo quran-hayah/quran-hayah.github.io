@@ -16,17 +16,11 @@ body::before{
 }
 body::after{
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(180deg,rgba(6,19,14,.55),rgba(6,19,14,.78));
-}
-.app-bg{
-  position:fixed;inset:0;z-index:-1;
-  background:url('../img/ui/kaaba.jpg') center/cover no-repeat;
-  filter:blur(30px) brightness(.28) saturate(1.1);
-  transform:scale(1.15);
+  background:linear-gradient(180deg,rgba(6,19,14,.32),rgba(6,19,14,.58));
 }
 .app{
   max-width:760px;margin:0 auto;min-height:100dvh;
-  background:linear-gradient(180deg,rgba(10,46,34,.78),rgba(8,36,27,.90));
+  background:linear-gradient(180deg,rgba(10,46,34,.52),rgba(8,36,27,.70));
   box-shadow:0 0 60px rgba(0,0,0,.5);
   padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 16px);
   display:flex;flex-direction:column;
