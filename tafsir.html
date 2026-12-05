@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>تفسير القرآن الكريم | القرآن حياة</title>
+<meta name="description" content="تفسير القرآن الكريم: ابن كثير، الطبري، السعدي، الجلالين.">
+<meta name="theme-color" content="#0a2e22">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/ui/favicon-32.png">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+.page-head{display:flex;align-items:center;gap:12px;padding:8px 0 16px}
+.page-head h1{font-size:1.4rem;color:var(--gold-2)}
+.back-btn{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--emerald-2);color:var(--gold-2);font-size:1.1rem;text-decoration:none;display:grid;place-items:center;cursor:pointer;font-family:inherit}
+.tf-card{
+  width:100%;display:flex;align-items:center;gap:14px;text-align:start;cursor:pointer;font-family:inherit;
+  background:linear-gradient(160deg,#fbf4e2,#f0e2c2);border:1.5px solid var(--gold);border-radius:18px;
+  padding:14px;margin-bottom:12px;color:#233424;
+}
+.tf-card img{width:72px;height:72px;flex:0 0 72px;border-radius:14px;object-fit:cover;border:1.5px solid var(--gold)}
+.tf-card strong{display:block;font-size:1.05rem;font-weight:800}
+.tf-card span{font-size:.82rem;color:#5a6b33}
+.tf-read{display:none}
+.tf-read.on{display:block}
+.tf-picker{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tf-picker select{flex:1;min-width:120px}
+.tf-ayah-text{
+  background:rgba(212,175,55,.1);border:1px solid var(--gold);border-radius:14px;
+  padding:14px;font-family:'Amiri',serif;font-size:1.4rem;line-height:2.1;color:var(--cream);margin-bottom:12px;
+}
+.tf-body{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;
+  font-size:1rem;line-height:2;color:var(--cream);white-space:pre-wrap;
+}
+.tf-src{font-size:.8rem;color:var(--gold-2);margin-bottom:8px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="app" style="padding:16px">
+  <div class="page-head">
+    <a class="back-btn" href="quran.html" aria-label="عودة">→</a>
+    <h1>تفسير القرآن الكريم</h1>
+  </div>
+
+  <div id="tf-list">
+    <button class="tf-card" data-t="14" type="button">
+      <img src="assets/img/ui/tafsir-ibnkathir.jpg" alt="تفسير ابن كثير">
+      <div><strong>تفسير ابن كثير</strong><span>التفسير الشهير والمختصر</span></div>
+    </button>
+    <button class="tf-card" data-t="15" type="button">
+      <img src="assets/img/ui/tafsir-tabari.jpg" alt="تفسير الطبري">
+      <div><strong>تفسير الطبري</strong><span>أحد أعظم التفاسير وأقدمها</span></div>
+    </button>
+    <button class="tf-card" data-t="91" type="button">
+      <img src="assets/img/ui/tafsir-saadi.jpg" alt="تفسير السعدي">
+      <div><strong>تفسير السعدي</strong><span>تفسير سهل وميسر</span></div>
+    </button>
+    <button class="tf-card" data-t="jalalayn" type="button">
+      <img src="assets/img/ui/tafsir-jalalayn.jpg" alt="تفسير الجلالين">
+      <div><strong>تفسير الجلالين</strong><span>مختصر ومفيد</span></div>
+    </button>
+  </div>
+
+  <div id="tf-read" class="tf-read">
+    <div class="tf-picker">
+      <select id="tf-surah" class="select" aria-label="السورة"></select>
+      <select id="tf-ayah" class="select" aria-label="الآية"></select>
+    </div>
+    <div class="tf-src" id="tf-src"></div>
+    <div class="tf-ayah-text" id="tf-ayah-text"></div>
+    <div class="tf-body" id="tf-body"></div>
+    <button id="tf-back" class="tool-btn" type="button" style="width:100%;margin-top:12px">عودة إلى قائمة التفاسير</button>
+  </div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem('qh:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('qh:'+k,JSON.stringify(v))}catch(e){}}};
+const NAMES={14:'تفسير ابن كثير',15:'تفسير الطبري',91:'تفسير السعدي','jalalayn':'تفسير الجلالين'};
+let CHAPTERS=[],JAL=null,curT=14;
+async function fetchJSON(url,ck){const c=store.get(ck,null);if(c)return c;const r=await fetch(url);if(!r.ok)throw new Error(url);const j=await r.json();store.set(ck,j);return j}
+async function initChapters(){
+  if(CHAPTERS.length)return;
+  const j=await fetchJSON('https://api.quran.com/api/v4/chapters?language=ar','chapters-ar');
+  CHAPTERS=j.chapters;
+  $('#tf-surah').innerHTML=CHAPTERS.map(c=>`<option value="${c.id}">سورة ${c.name_arabic}</option>`).join('');
+  fillAyahs();
+}
+function fillAyahs(){
+  const s=CHAPTERS.find(c=>c.id==$('#tf-surah').value)||CHAPTERS[0];
+  if(!s)return;
+  $('#tf-ayah').innerHTML=Array.from({length:s.verses_count},(_,i)=>`<option value="${i+1}">الآية ${i+1}</option>`).join('');
+}
+async function loadTafsir(){
+  const s=$('#tf-surah').value,a=$('#tf-ayah').value;
+  if(!s||!a)return;
+  $('#tf-src').textContent=NAMES[curT]+` · سورة ${CHAPTERS.find(c=>c.id==s)?.name_arabic||''} · الآية ${a}`;
+  $('#tf-ayah-text').textContent='…';
+  $('#tf-body').textContent='جار التحميل…';
+  try{
+    const vj=await fetchJSON(`https://api.alquran.cloud/v1/ayah/${s}:${a}/quran-uthmani`,'v-'+s+'-'+a);
+    $('#tf-ayah-text').textContent=vj.data.text;
+  }catch(e){$('#tf-ayah-text').textContent=''}
+  try{
+    if(curT==='jalalayn'){
+      if(!JAL){JAL=await (await fetch('assets/data/tafsir.json')).json()}
+      $('#tf-body').textContent=(JAL[s]&&JAL[s][a-1])||'لا يوجد تفسير لهذه الآية';
+    }else{
+      const j=await fetchJSON(`https://api.quran.com/api/v4/tafsirs/${curT}/by_ayah/${s}:${a}`,`tf-${curT}-${s}-${a}`);
+      const txt=(j.tafsir&&j.tafsir.text)||'';
+      $('#tf-body').innerHTML=txt||'لا يوجد تفسير لهذه الآية';
+    }
+  }catch(e){$('#tf-body').textContent='تعذر تحميل التفسير، تحقق من الاتصال ثم حاول مجددا'}
+}
+document.querySelectorAll('.tf-card').forEach(c=>c.onclick=async()=>{
+  curT=c.dataset.t;
+  $('#tf-list').style.display='none';
+  $('#tf-read').classList.add('on');
+  await initChapters();
+  loadTafsir();
+});
+$('#tf-surah').onchange=()=>{fillAyahs();loadTafsir()};
+$('#tf-ayah').onchange=loadTafsir;
+$('#tf-back').onclick=()=>{$('#tf-read').classList.remove('on');$('#tf-list').style.display=''};
+</script>
+</body>
+</html>

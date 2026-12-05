@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>قراءة القرآن الكريم | القرآن حياة</title>
+<meta name="description" content="قراءة المصحف الشريف صفحة بصفحة (٦٠٤ صفحات) بالرسم العثماني.">
+<meta name="theme-color" content="#0a2e22">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/ui/favicon-32.png">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+body{background:#06130e}
+.reader{max-width:760px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:10px 12px}
+.reader-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;position:relative}
+.icon-btn{min-width:42px;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--emerald-2);color:var(--gold-2);font-size:1rem;cursor:pointer;display:grid;place-items:center;text-decoration:none}
+.surah-pick{flex:1;background:var(--emerald-2);color:var(--gold-2);border:1px solid var(--gold);border-radius:12px;font-family:inherit;font-weight:800;font-size:1rem;padding:10px;text-align:center;appearance:none;-webkit-appearance:none;cursor:pointer}
+.settings-panel{
+  position:absolute;top:52px;inset-inline-start:0;z-index:50;width:230px;
+  background:var(--emerald-2);border:1px solid var(--gold);border-radius:14px;padding:14px;
+  display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);
+  transition:opacity .3s,transform .3s;
+}
+.settings-panel.hide{opacity:0;transform:translateY(-8px);pointer-events:none}
+.settings-panel h3{font-size:.9rem;color:var(--gold-2)}
+.settings-panel label{font-size:.85rem;color:var(--cream);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.settings-panel .row-btns{display:flex;gap:6px}
+.settings-panel .tool-btn{flex:1}
+.page{
+  flex:1;background:#f6ecda;border:2px solid var(--gold);border-radius:14px;
+  padding:26px 20px 20px;position:relative;overflow:hidden;
+  color:#233424;font-family:'Amiri',serif;
+  display:flex;flex-direction:column;
+}
+.page.theme-white{background:#fdfdf8}
+.page.theme-sepia{background:#f6ecda}
+.page.theme-dark{background:#12211a;color:#e9e2cf}
+.page-surah{
+  text-align:center;color:#8a6d1f;font-weight:700;font-size:1.1rem;margin-bottom:6px;
+  border:1.5px solid #c3a548;border-radius:10px;padding:4px 12px;width:fit-content;margin-inline:auto;
+}
+.page.theme-dark .page-surah{color:var(--gold-2);border-color:var(--gold)}
+.page-body{flex:1;text-align:justify;text-align-last:center;font-size:var(--fs,1.7rem);line-height:2.3}
+.page-body .bism{display:block;text-align:center;margin-bottom:4px}
+.ayah-no{color:#8a6d1f;font-size:.75em;white-space:nowrap}
+.page.theme-dark .ayah-no{color:var(--gold-2)}
+.reader-nav{display:flex;align-items:center;gap:8px;margin-top:10px}
+.nav-arrow{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--emerald-2);color:var(--gold-2);font-size:1rem;cursor:pointer}
+.page-num{flex:1;text-align:center;color:var(--cream);font-weight:800;font-size:1rem;direction:ltr}
+.listen-link{
+  display:flex;align-items:center;gap:8px;background:linear-gradient(160deg,var(--gold-2),var(--gold));
+  color:var(--ink);font-weight:800;font-size:.9rem;border-radius:999px;padding:10px 18px;text-decoration:none;border:1px solid #b8912a;
+}
+.page-loading{text-align:center;padding:60px 0;color:#8a6d1f;font-size:1.1rem}
+</style>
+</head>
+<body>
+<div class="reader">
+  <div class="reader-top">
+    <a class="icon-btn" href="quran.html" aria-label="عودة">→</a>
+    <button id="share-btn" class="icon-btn" type="button" aria-label="مشاركة">📤</button>
+    <button id="settings-btn" class="icon-btn" type="button" aria-label="الإعدادات">⚙️</button>
+    <select id="surah-pick" class="surah-pick" aria-label="اختر السورة"></select>
+    <div id="settings-panel" class="settings-panel hide">
+      <h3>إعدادات القراءة</h3>
+      <label>لون الصفحة
+        <select id="theme-sel" class="select">
+          <option value="sepia">أصفر</option>
+          <option value="white">أبيض</option>
+          <option value="dark">أسود</option>
+        </select>
+      </label>
+      <label>حجم الخط</label>
+      <div class="row-btns">
+        <button id="font-dec" class="tool-btn" type="button">ا-</button>
+        <button id="font-inc" class="tool-btn" type="button">ا+</button>
+      </div>
+    </div>
+  </div>
+  <div id="page" class="page theme-sepia">
+    <div class="page-loading">جار تحميل الصفحة…</div>
+  </div>
+  <div class="reader-nav">
+    <button id="share-btn2" class="icon-btn" type="button" aria-label="مشاركة">📤</button>
+    <button id="first-p" class="nav-arrow" type="button" aria-label="الصفحة الأولى">«</button>
+    <button id="prev-p" class="nav-arrow" type="button" aria-label="الصفحة السابقة">‹</button>
+    <span class="page-num" id="page-num">1/604</span>
+    <button id="next-p" class="nav-arrow" type="button" aria-label="الصفحة التالية">›</button>
+    <button id="last-p" class="nav-arrow" type="button" aria-label="الصفحة الأخيرة">»</button>
+    <a class="listen-link" href="listen.html">🎧 الاستماع</a>
+  </div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem('qh:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('qh:'+k,JSON.stringify(v))}catch(e){}}};
+const arNum=n=>Number(n).toLocaleString('ar-EG');
+let page=Math.min(604,Math.max(1,+store.get('read-page',1)));
+let CHAPTERS=null;
+function toastMsg(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
+async function fetchJSON(url,ck){
+  const c=store.get(ck,null);if(c)return c;
+  const r=await fetch(url);if(!r.ok)throw new Error(url);
+  const j=await r.json();store.set(ck,j);return j;
+}
+async function initChapters(){
+  if(CHAPTERS)return CHAPTERS;
+  try{
+    const j=await fetchJSON('https://api.quran.com/api/v4/chapters?language=ar','chapters-ar');
+    CHAPTERS=j.chapters;
+  }catch(e){CHAPTERS=[]}
+  const sel=$('#surah-pick');
+  sel.innerHTML=CHAPTERS.map(c=>`<option value="${c.id}">سورة ${c.name_arabic}</option>`).join('');
+  sel.onchange=()=>{const c=CHAPTERS.find(x=>x.id==sel.value);if(c&&c.pages)goPage(c.pages[0])};
+  return CHAPTERS;
+}
+function renderPage(data){
+  const el=$('#page');
+  let html='',lastSurah=0;
+  for(const a of data.ayahs){
+    if(a.surah.number!==lastSurah){
+      lastSurah=a.surah.number;
+      const name=a.surah.name.replace('سُورَةُ','سورة ');
+      html+=`<div class="page-surah">${name}</div>`;
+      if(a.number!==1&&a.surah.number!==9){
+        html+='<span class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span>';
+      }
+    }
+    let text=a.text;
+    if(a.number===1&&a.surah.number!==1&&a.surah.number!==9){
+      text=text.replace(/^بِسْمِ\s*\S+\s*\S+\s*\S+\s*/,'');
+    }
+    html+=`<span class="ayah">${text} <span class="ayah-no">(${arNum(a.numberInSurah||a.number)})</span></span> `;
+  }
+  el.innerHTML=html||'<div class="page-loading">تعذر عرض الصفحة</div>';
+  $('#page-num').textContent=page+'/604';
+  const sel=$('#surah-pick');
+  if(CHAPTERS&&CHAPTERS.length&&data.ayahs.length)sel.value=data.ayahs[0].surah.number;
+}
+async function loadPage(){
+  $('#page').innerHTML='<div class="page-loading">جار تحميل الصفحة…</div>';
+  try{
+    const j=await fetchJSON(`https://api.alquran.cloud/v1/page/${page}/quran-uthmani`,'page-'+page);
+    renderPage(j.data);
+    store.set('read-page',page);
+  }catch(e){
+    $('#page').innerHTML='<div class="page-loading">تعذر تحميل الصفحة، تحقق من الاتصال ثم حاول مجددا</div>';
+  }
+}
+function goPage(n){page=Math.min(604,Math.max(1,n));loadPage()}
+$('#prev-p').onclick=()=>goPage(page-1);
+$('#next-p').onclick=()=>goPage(page+1);
+$('#first-p').onclick=()=>goPage(1);
+$('#last-p').onclick=()=>goPage(604);
+async function sharePage(){
+  const t=`القرآن حياة - قراءة المصحف صفحة ${page}: https://quran-hayah.github.io/read.html`;
+  if(navigator.share){try{await navigator.share({text:t})}catch(e){}}
+  else{try{await navigator.clipboard.writeText(t);toastMsg('تم نسخ الرابط')}catch(e){}}
+}
+$('#share-btn').onclick=sharePage;
+$('#share-btn2').onclick=sharePage;
+/* settings with auto-hide */
+let hideTimer=null;
+function armAutoHide(){clearTimeout(hideTimer);hideTimer=setTimeout(()=>$('#settings-panel').classList.add('hide'),5000)}
+$('#settings-btn').onclick=()=>{$('#settings-panel').classList.toggle('hide');armAutoHide()};
+$('#settings-panel').addEventListener('pointerdown',armAutoHide);
+$('#settings-panel').addEventListener('change',armAutoHide);
+function applyPrefs(){
+  $('#page').className='page theme-'+store.get('theme','sepia');
+  $('#page').style.setProperty('--fs',store.get('readFont',1.7)+'rem');
+}
+$('#theme-sel').value=store.get('theme','sepia');
+$('#theme-sel').onchange=e=>{store.set('theme',e.target.value);applyPrefs()};
+$('#font-inc').onclick=()=>{let s=Math.min(3,+store.get('readFont',1.7)+.15);store.set('readFont',Math.round(s*100)/100);applyPrefs()};
+$('#font-dec').onclick=()=>{let s=Math.max(1,+store.get('readFont',1.7)-.15);store.set('readFont',Math.round(s*100)/100);applyPrefs()};
+applyPrefs();
+initChapters();
+loadPage();
+</script>
+</body>
+</html>

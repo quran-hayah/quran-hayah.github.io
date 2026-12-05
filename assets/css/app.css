@@ -417,4 +417,6 @@ body::after{
   .verse-card2{padding:26px 44px 16px}
   .verse-orn{width:38px}
   .verse-text2{font-size:1.3rem}
+  .verse-actions{flex-wrap:nowrap;gap:8px}
+  .btn2{padding:10px 12px;font-size:.8rem;min-height:42px}
 }
