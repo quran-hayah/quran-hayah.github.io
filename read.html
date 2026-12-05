@@ -52,13 +52,23 @@ body{background:#06130e}
   color:var(--ink);font-weight:800;font-size:.9rem;border-radius:999px;padding:10px 18px;text-decoration:none;border:1px solid #b8912a;
 }
 .page-loading{text-align:center;padding:60px 0;color:#8a6d1f;font-size:1.1rem}
+@media (max-width:420px){
+  .reader{padding:8px 6px}
+  .reader-top{gap:5px}
+  .icon-btn{min-width:36px;min-height:36px;font-size:.85rem}
+  .surah-pick{font-size:.88rem;padding:8px 4px}
+  .reader-nav{gap:4px;flex-wrap:nowrap}
+  .nav-arrow{min-width:36px;min-height:36px}
+  .page-num{font-size:.85rem}
+  .listen-link{padding:8px 10px;font-size:.75rem}
+}
 </style>
 </head>
 <body>
 <div class="reader">
   <div class="reader-top">
     <a class="icon-btn" href="quran.html" aria-label="عودة">→</a>
-    <button id="share-btn" class="icon-btn" type="button" aria-label="مشاركة">📤</button>
+    <button id="share-btn" class="icon-btn" type="button" aria-label="مشاركة">↗</button>
     <button id="settings-btn" class="icon-btn" type="button" aria-label="الإعدادات">⚙️</button>
     <select id="surah-pick" class="surah-pick" aria-label="اختر السورة"></select>
     <div id="settings-panel" class="settings-panel hide">
@@ -81,7 +91,7 @@ body{background:#06130e}
     <div class="page-loading">جار تحميل الصفحة…</div>
   </div>
   <div class="reader-nav">
-    <button id="share-btn2" class="icon-btn" type="button" aria-label="مشاركة">📤</button>
+    <button id="share-btn2" class="icon-btn" type="button" aria-label="مشاركة">↗</button>
     <button id="first-p" class="nav-arrow" type="button" aria-label="الصفحة الأولى">«</button>
     <button id="prev-p" class="nav-arrow" type="button" aria-label="الصفحة السابقة">‹</button>
     <span class="page-num" id="page-num">1/604</span>
