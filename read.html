@@ -170,7 +170,7 @@ function renderPage(data){
     const shown=s===1?n-1:n;
     html+=`<span class="ayah-line">${a.text} <span class="ayah-no">(${arNum(shown)})</span></span>`;
   }
-  el.innerHTML=html||'<div class="page-loading">تعذر عرض الصفحة</div>';
+  el.innerHTML=html?`<div class="page-body">${html}</div>`:'<div class="page-loading">تعذر عرض الصفحة</div>';
   corners.forEach(c=>el.prepend(c));
   $('#page-num').textContent=page+'/604';
   const sel=$('#surah-pick');
